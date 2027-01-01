@@ -26,6 +26,18 @@ namespace KillerNotes.Tests
             }
         });
 
+        /// <summary>The colors of the shortcut list's headings and of the keys on the keyboard map.</summary>
+        [Fact]
+        public void EveryThemeHasAColorForEveryKindOfShortcut() => Sta.RunApplication(() =>
+        {
+            foreach (Theme theme in Enum.GetValues(typeof(Theme)))
+            {
+                var palette = ThemeHarness.Create(theme, ThemeHarness.FirstRunAccent(theme));
+                foreach (string kind in new[] { "File", "Note", "Format", "View", "Search", "Help", "Edit" })
+                    Assert.True(palette["KnCat" + kind] is SolidColorBrush, $"{theme} has no color for {kind}.");
+            }
+        });
+
         private static double Luminance(Color color)
         {
             static double Channel(byte channel)
