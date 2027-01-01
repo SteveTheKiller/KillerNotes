@@ -444,6 +444,108 @@ namespace KillerNotes.Linux.Window.Tests
             finally { await Open(real, 2, 1200); }
         });
 
+        // Two sibling apps froze at one certain width, where the tabs fit the title bar only as long as they weren't in it. So
+        // the window goes through every pixel around the width where they move, down and up again, and they move once each way.
+        [Theory]
+        [InlineData(Services.Theme.Dark, 1.00, 1.00)]
+        [InlineData(Services.Theme.Dark, 1.25, 1.00)]
+        [InlineData(Services.Theme.Dark, 1.50, 1.00)]
+        [InlineData(Services.Theme.Dark, 1.00, 1.25)]
+        [InlineData(Services.Theme.Dark, 1.00, 1.50)]
+        [InlineData(Services.Theme.SE98, 1.00, 1.00)]
+        [InlineData(Services.Theme.SE98, 1.25, 1.00)]
+        [InlineData(Services.Theme.SE98, 1.50, 1.00)]
+        [InlineData(Services.Theme.SE98, 1.00, 1.25)]
+        [InlineData(Services.Theme.SE98, 1.00, 1.50)]
+        public Task TheTabsMoveOnceAtEveryWidth(Services.Theme theme, double app, double screen) => RealWindow.Run(async real =>
+        {
+            const int around = 30;
+            var main = (MainWindow)real.Window;
+            var previous = Services.ThemeManager.Current;
+            int moves = 0;
+            void Moved(object? sender, VisualTreeAttachmentEventArgs e)
+            {
+                if (++moves > 100) throw new InvalidOperationException($"The tabs keep moving at {real.Window.Width}.");
+            }
+            void Resize(double wide)
+            {
+                real.Window.Width = wide;
+                for (int i = 0; i < 2; i++) real.Settle();
+            }
+            // With one note open the strip is hidden, and its place may still change once with nothing to see.
+            bool Once(int notes) => notes > 1 ? moves == 1 : moves <= 1;
+            var strip = Strip(real);
+            try
+            {
+                Services.ThemeManager.Apply(theme);
+                real.Window.SetRenderScaling(screen);
+                main.ApplyAppScale(app);
+                double edge = 0;
+                foreach (int notes in new[] { 2, 12, 1 })
+                {
+                    await Open(real, notes, 2000);
+                    if (notes > 1)
+                    {
+                        Assert.True(InTitleBar(real), $"{notes} notes: the tabs aren't in the title bar of a window 2000 wide.");
+                        for (edge = 2000; InTitleBar(real) && edge > 500; edge -= 20) Resize(edge - 20);
+                        Assert.False(InTitleBar(real), $"{notes} notes: the tabs never left the title bar.");
+                        Resize(edge + around);
+                        Assert.True(InTitleBar(real), $"{notes} notes: the tabs didn't come back at {edge + around}.");
+                    }
+                    else Resize(edge + around);
+                    strip.AttachedToVisualTree += Moved;
+                    double step = 1 / screen;
+                    double down = 0, up = 0;
+                    moves = 0;
+                    for (double wide = edge + around; wide >= edge - around; wide -= step)
+                    {
+                        int was = moves;
+                        Resize(wide);
+                        if (moves > was) down = wide;
+                    }
+                    Assert.True(Once(notes), $"{notes} notes: the tabs moved {moves} times on the way down, last at {down}.");
+                    moves = 0;
+                    for (double wide = edge - around; wide <= edge + around; wide += step)
+                    {
+                        int was = moves;
+                        Resize(wide);
+                        if (moves > was) up = wide;
+                    }
+                    Assert.True(Once(notes), $"{notes} notes: the tabs moved {moves} times on the way up, last at {up}.");
+                    Assert.Equal(notes > 1, strip.IsVisible);
+                    if (notes > 1) Assert.True(Math.Abs(up - down) <= 2 * step + 0.01, $"{notes} notes: the tabs leave at {down} and come back at {up}.");
+
+                    // Maximized and back at the widths on both sides of it, and then nothing moves by itself any more.
+                    if (notes > 1)
+                        foreach (double wide in new[] { down - step, down, up, up + step })
+                        {
+                            Resize(wide);
+                            bool there = InTitleBar(real);
+                            foreach (var state in new[] { WindowState.Maximized, WindowState.Normal })
+                            {
+                                real.Window.WindowState = state;
+                                for (int i = 0; i < 3; i++) real.Settle();
+                                moves = 0;
+                                for (int i = 0; i < 5; i++) { real.Settle(); await Task.Delay(10); }
+                                Assert.True(moves == 0, $"{notes} notes at {wide}, {state}: the tabs moved {moves} times by themselves.");
+                            }
+                            Resize(wide);
+                            Assert.Equal(there, InTitleBar(real));
+                        }
+                    strip.AttachedToVisualTree -= Moved;
+                }
+            }
+            finally
+            {
+                strip.AttachedToVisualTree -= Moved;
+                real.Window.WindowState = WindowState.Normal;
+                real.Window.SetRenderScaling(1);
+                main.ApplyAppScale(1.0);
+                Services.ThemeManager.Apply(previous);
+                await Open(real, 2, 1200);
+            }
+        });
+
         [Fact]
         public Task AppSettingsHasNoSecondTitleBarTabsSwitch() => RealWindow.Run(async real =>
         {
