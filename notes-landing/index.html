@@ -2,7 +2,7 @@
 <html lang="en" data-theme="hc">
 <head>
 <meta charset="utf-8">
-<script>/* Apply saved theme + accent before first paint to avoid a reload flash */(function(){try{var d=document.documentElement,t=localStorage.getItem('knotes-theme');if(t){d.setAttribute('data-theme',t);if({dark:1,light:1,hc:1,trashpolka:1}[t]){var v=localStorage.getItem('knotes-av');if(v){var s=v.split('|');d.style.setProperty('--accent',s[0]);d.style.setProperty('--btn',s[1]);}}}}catch(e){}})();</script>
+<script>/* Apply saved theme + accent before first paint to avoid a reload flash */(function(){try{var d=document.documentElement,t=localStorage.getItem('knotes-theme');if(t){d.setAttribute('data-theme',t);if({dark:1,light:1,hc:1,trashpolka:1,exposure:1}[t]){var v=localStorage.getItem('knotes-av');if(v){var s=v.split('|');d.style.setProperty('--accent',s[0]);d.style.setProperty('--btn',s[1]);}}}}catch(e){}})();</script>
 <link rel="preload" href="brand/KillerSans-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Punktype.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Lacquer-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="darkreader-lock">
@@ -218,6 +218,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <link rel="stylesheet" href="sums.css?v=11">
 <link rel="stylesheet" href="killersetup.css?v=4">
 <link rel="stylesheet" href="landing-paper.css?v=3">
+<link rel="stylesheet" href="landing-exposure.css?v=1">
 </head>
 <body class="kp-tabbed" data-tabs="home">
 
@@ -251,6 +252,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <button class="swatch sw-delirium" data-theme="delirium" title="Delirium"></button>
 <button class="swatch sw-mourning" data-theme="mourning" title="Mourning"></button>
 <button class="swatch sw-trashpolka" data-theme="trashpolka" title="Trash Polka"></button>
+<button class="swatch sw-exposure" data-theme="exposure" title="Exposure"></button>
 </div>
 <div class="acc-fly accent-switch" id="accentSwitch">
 <button class="acc-toggle" id="accentToggle" aria-haspopup="true" aria-expanded="false" title="Accent color"></button>
@@ -428,7 +430,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <div class="feature-card"><h3 data-i18n="and_work_t">Works offline</h3><p data-i18n="and_work_d">Notes, groups, tags, sketches, Markdown, and the calculator all run on the phone itself.</p></div>
 <div class="feature-card"><h3 data-i18n="f_preview_t">Markdown &amp; HTML preview</h3><p data-i18n="n210_phone">The phone shows HTML notes the way they look and converts a note to Markdown and back. It exports a note as text, Rich Text, a web page or Markdown. Held sideways, or on a tablet, it shows the source beside the result.</p></div>
 <div class="feature-card"><h3 data-i18n="and_rec_t">Talk, and get text</h3><p data-i18n="sy_rec_d">Record into a note and turn the recording into text on the phone itself. You download a speech model once, and after that it needs no connection.</p></div>
-<div class="feature-card"><h3 data-i18n="and_look_t">Looks like yours</h3><p data-i18n="and_look_d">The same 14 themes and 30 languages as on Windows, plus a full screen mode and a layout for tablets.</p></div>
+<div class="feature-card"><h3 data-i18n="and_look_t">Looks like yours</h3><p data-i18n="and_look_d">The same 15 themes and 30 languages as on Windows, plus a full screen mode and a layout for tablets.</p></div>
 </div>
 <div class="android-get">
 <a href="https://github.com/SteveTheKiller/KillerNotes/releases/latest/download/KillerNotes.apk" class="download-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85-.29-.15-.65-.06-.83.22l-1.88 3.24c-2.86-1.21-6.08-1.21-8.94 0L5.65 5.67c-.19-.29-.58-.38-.87-.2-.28.18-.37.54-.22.83L6.4 9.48C3.3 11.25 1.28 14.44 1 18h22c-.28-3.56-2.3-6.75-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></svg><span data-i18n="and_dl">Download for Android</span></a>
@@ -485,7 +487,7 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <div class="fx-list">
 <div class="feature-card"><h3 data-i18n="f_hotkeys_t">Hotkeys &amp; keyboard map</h3><p data-i18n="s160_f_hotkeys">Everything has a key. F1 opens the shortcut list on a search box: type an action's name or keys and Enter runs it. The visual keyboard map shows each layer as you hold Ctrl, Shift or Alt.</p></div>
 <div class="feature-card"><h3 data-i18n="f_install_t">Portable or installed</h3><p data-i18n="f_install_d">Runs portable from a USB stick, or one-click installs per-user with no admin. A /silent switch handles RMM and winget rollouts, and uninstall always keeps your notes.</p></div>
-<div class="feature-card"><h3 data-i18n="f_themes_t">Themes &amp; accents</h3><p data-i18n="site_themes_current">14 themes, 49 looks: Dark, Light, Black, 98SE and Trash Polka each offer eight accent colors. Gradients follow the theme; 98SE stays flat. The theme menu can turn Film Grain on or off.</p></div>
+<div class="feature-card"><h3 data-i18n="f_themes_t">Themes &amp; accents</h3><p data-i18n="site_themes_current">15 themes, 57 looks: Dark, Light, Black, 98SE, Trash Polka and Exposure each offer eight accent colors. Gradients follow the theme; 98SE stays flat. The theme menu can turn Film Grain on or off.</p></div>
 <div class="feature-card"><h3 data-i18n="f_lang_t">Thirty languages</h3><p data-i18n="f_lang_d">The whole interface is translated into thirty languages, switchable live without a restart. The same set the website ships in.</p></div>
 </div>
 </div>
@@ -563,22 +565,22 @@ html[dir="rtl"] .lin-pkg b::before { content: "\200E"; }
 <span data-i18n="shot_and_trio">Light, Delirium and Greed on three phones: two open notes and the note list.</span>
 <span data-i18n="shot_sync">The same notes on a PC and three phones: sync keeps every device up to date.</span>
 </div>
-<script src="landing-tabs.js?v=9"></script><script src="landing-tab-pick.js?v=2"></script><script src="kn-i18n.js?v=35"></script>
+<script src="landing-tabs.js?v=9"></script><script src="landing-tab-pick.js?v=2"></script><script src="kn-i18n.js?v=37"></script>
 <script src="kn-i18n-170.js?v=8"></script>
-<script src="kn-i18n-ar.js?v=5"></script><script src="kn-i18n-he.js?v=5"></script><script src="kn-i18n-fa.js?v=6"></script><script src="kn-i18n-ur.js?v=5"></script><script src="kn-i18n-hi.js?v=5"></script><script src="kn-i18n-id.js?v=5"></script>
-<script src="kn-i18n-android.js?v=3"></script>
+<script src="kn-i18n-ar.js?v=7"></script><script src="kn-i18n-he.js?v=7"></script><script src="kn-i18n-fa.js?v=8"></script><script src="kn-i18n-ur.js?v=7"></script><script src="kn-i18n-hi.js?v=6"></script><script src="kn-i18n-id.js?v=6"></script>
+<script src="kn-i18n-android.js?v=4"></script>
 <script src="kn-i18n-linux.js?v=2"></script>
 <script src="kn-i18n-downloads.js?v=1"></script>
 <script src="kn-i18n-200.js?v=3"></script>
 <script src="kn-i18n-201.js?v=2"></script>
 <script src="kn-i18n-sync.js?v=2"></script>
-<script src="kn-i18n-nl.js?v=1"></script><script src="kn-i18n-th.js?v=1"></script>
+<script src="kn-i18n-nl.js?v=2"></script><script src="kn-i18n-th.js?v=2"></script>
 <script src="kn-i18n-210.js?v=1"></script>
-<script src="kn-i18n-themes.js?v=2"></script>
+<script src="kn-i18n-themes.js?v=3"></script>
 <script src="kn-i18n-shots.js?v=2"></script>
 <script src="killersetup.js?v=3" data-app="KillerNotes"></script>
-<script src="trash-polka.js?v=3"></script>
-<script src="kn.js?v=24"></script>
+<script src="trash-polka.js?v=3"></script><script src="landing-exposure.js?v=1"></script>
+<script src="kn.js?v=25"></script>
 <script src="sums.js?v=1"></script>
 <script>
 (function () {

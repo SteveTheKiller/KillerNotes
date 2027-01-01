@@ -128,13 +128,14 @@
     });
   }
   // The highlighter ink of the Light theme, the same file on every site.
-  document.head.appendChild(document.createElement('script')).src = new URL('landing-ink.js?v=2', document.currentScript.src).href;
+  document.head.appendChild(document.createElement('script')).src = new URL('landing-ink.js?v=3', document.currentScript.src).href;
   // The names of the top bar's icons, also the same file on every site.
   document.head.appendChild(document.createElement('script')).src = new URL('landing-bar.js?v=2', document.currentScript.src).href;
-  var THEMES = ['dark','light','hc','blood','greed','cyanotic','ectoplasm','decay','malaise','sepulchre','delirium','mourning','trashpolka'];
-  // Themes that take an accent. Trash Polka keeps its own accent, stored apart from the others.
-  var NEUTRAL = ['dark','light','hc','trashpolka'];
-  var TP_ACCENT_KEY = 'knotes-tp-accent';
+  var THEMES = ['dark','light','hc','blood','greed','cyanotic','ectoplasm','decay','malaise','sepulchre','delirium','mourning','trashpolka','exposure'];
+  // Themes that take an accent. Trash Polka and Exposure each keep their own, stored apart from the others.
+  var NEUTRAL = ['dark','light','hc','trashpolka','exposure'];
+  var OWN = { trashpolka: { key: 'knotes-tp-accent', first: 'red' }, exposure: { key: 'knotes-ex-accent', first: 'orange' } };
+  function accentKey(t) { return OWN[t] ? OWN[t].key : 'knotes-accent'; }
   var THEMED = ['blood','greed','cyanotic','ectoplasm','decay','malaise','sepulchre','delirium','mourning'];  // fixed-color wordmark art
   // Per-family palette copied from the app: [ Accent (bright: text/links/logo/outlines), SelectionBg (darker fill: solid buttons, selected tab edges) ].
   var ACCENTS = {
@@ -142,19 +143,23 @@
     light: { red:['#FF6F61','#FF6F61'], orange:['#FF9F33','#FF9F33'], yellow:['#FFE81A','#FFE81A'], green:['#6BE45C','#6BE45C'], teal:['#38DCCB','#38DCCB'], blue:['#5CC4FF','#5CC4FF'], purple:['#BB80FF','#BB80FF'], magenta:['#FF7AD0','#FF7AD0'] },
     hc:    { red:['#FF3131','#FF2929'], orange:['#FF910A','#FF910A'], yellow:['#FFEB00','#FFEB00'], green:['#00FF66','#00FF66'], teal:['#0AFFE7','#0AFFE7'], blue:['#298DFF','#298DFF'], purple:['#C34AFF','#BD37FF'], magenta:['#FF2BBD','#FF2BBD'] },
     // Trash Polka: hover and pressed stay on the base color, like the app.
-    trashpolka: { red:['#D7263D','#D7263D'], orange:['#EE7B22','#EE7B22'], yellow:['#EED500','#EED500'], green:['#7A9A3A','#7A9A3A'], teal:['#1E9A96','#1E9A96'], blue:['#3A6FD0','#3A6FD0'], purple:['#8A4CC2','#8A4CC2'], magenta:['#E4588E','#E4588E'] }
+    trashpolka: { red:['#D7263D','#D7263D'], orange:['#EE7B22','#EE7B22'], yellow:['#EED500','#EED500'], green:['#7A9A3A','#7A9A3A'], teal:['#1E9A96','#1E9A96'], blue:['#3A6FD0','#3A6FD0'], purple:['#8A4CC2','#8A4CC2'], magenta:['#E4588E','#E4588E'] },
+    // Exposure: the bright tone is for what is thin, and what is filled is dark. Red and magenta are a little lighter than the app's #E64843 and #EB50A2, for small text.
+    exposure: { red:['#F06661','#57070A'], orange:['#F26727','#662108'], yellow:['#F2A218','#5C3605'], green:['#46B855','#0B381A'], teal:['#39BDB8','#053C40'], blue:['#50A2EB','#082852'], purple:['#B770E0','#3C154C'], magenta:['#F068B0','#540A2D'] }
   };
   // SelectionBg (muted accent) for inactive tab/card edges; brightens to accent on hover. Mirrors KillerTools themes.ts.
   var SEL = {
     dark:  { red:'#5E1C1C', orange:'#5E3B16', yellow:'#2A2908', green:'#1C5E38', teal:'#1C5E5C', blue:'#1C3B5E', purple:'#411C5E', magenta:'#2A0D24' },
     light: { red:'#FF6F61', orange:'#FF9F33', yellow:'#FFE81A', green:'#6BE45C', teal:'#38DCCB', blue:'#5CC4FF', purple:'#BB80FF', magenta:'#FF7AD0' },
     hc:    { red:'#380000', orange:'#4E2900', yellow:'#2E2B00', green:'#003314', teal:'#003832', blue:'#0A2C50', purple:'#250038', magenta:'#2E0022' },
-    trashpolka: { red:'#4A1218', orange:'#55300E', yellow:'#EED500', green:'#303A1D', teal:'#153A39', blue:'#1D2D4A', purple:'#352346', magenta:'#502636' }
+    trashpolka: { red:'#4A1218', orange:'#55300E', yellow:'#EED500', green:'#303A1D', teal:'#153A39', blue:'#1D2D4A', purple:'#352346', magenta:'#502636' },
+    exposure: { red:'#422021', orange:'#42291F', yellow:'#42331F', green:'#26412D', teal:'#213F41', blue:'#222F41', purple:'#3B2741', magenta:'#422230' }
   };
-  function famFor(t) { return t === 'light' ? 'light' : t === 'hc' ? 'hc' : t === 'trashpolka' ? 'trashpolka' : 'dark'; }
+  function famFor(t) { return t === 'light' || t === 'hc' || OWN[t] ? t : 'dark'; }
   // Text on an accent fill uses white or near-black, whichever contrasts more with that fill.
   // Three accents are drawn lighter as text, for contrast. Swatches and filled buttons use the app's own color.
-  var FILL = { '#FF7C77': '#EA524C', '#FF3131': '#FF2929', '#C34AFF': '#BD37FF' };
+  var FILL = { '#FF7C77': '#EA524C', '#FF3131': '#FF2929', '#C34AFF': '#BD37FF',
+    '#F06661': '#57070A', '#F26727': '#662108', '#F2A218': '#5C3605', '#46B855': '#0B381A', '#39BDB8': '#053C40', '#50A2EB': '#082852', '#B770E0': '#3C154C', '#F068B0': '#540A2D' };
   function fillOf(hex) { return FILL[String(hex).toUpperCase()] || hex; }
   function readableOn(hex) {
     var lum = function (h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
@@ -224,8 +229,8 @@
     var theme = root.getAttribute('data-theme');
     var fam = famFor(theme);
     if (!ACCENTS[fam][name]) name = 'purple';
-    ['dark', 'light', 'hc', 'trashpolka'].forEach(function (neutralTheme) {
-      if ((neutralTheme === 'trashpolka') !== (fam === 'trashpolka')) return;
+    NEUTRAL.forEach(function (neutralTheme) {
+      if (accentKey(neutralTheme) !== accentKey(fam)) return;
       var preview = ACCENTS[neutralTheme][name];
       if (preview) document.querySelectorAll('.sw-' + neutralTheme).forEach(function (dot) {
         dot.style.setProperty('--sw-accent', fillOf(preview[0]));
@@ -255,8 +260,9 @@
       d.setAttribute('aria-pressed', d.dataset.accent === name ? 'true' : 'false');
     });
     if (accToggle) { accToggle.style.background = fillOf(pair[0]); accToggle.title = uiText('ui_accent'); }
-    try { localStorage.setItem(fam === 'trashpolka' ? TP_ACCENT_KEY : 'knotes-accent', name); } catch (e) {}
+    try { localStorage.setItem(accentKey(fam), name); } catch (e) {}
     if (window.TrashPolka) { if (fam === 'trashpolka') window.TrashPolka.apply(pair[0]); else window.TrashPolka.clear(); }
+    if (window.Exposure) { if (fam === 'exposure') window.Exposure.apply(pair[0]); else window.Exposure.clear(); }
     updateLogos();
   }
 
@@ -274,8 +280,8 @@
       // AccentLogo resource (make-logo-svgs.py --themes).
       end = t + '.svg';
     } else {
-      // Trash Polka has no wordmark art of its own yet, so it uses the Black one in its accent.
-      var variant = (t === 'light') ? 'light' : (t === 'hc' || t === 'trashpolka') ? 'black' : 'dark';
+      // Trash Polka has no wordmark art of its own yet, so it uses the Black one in its accent. Exposure's has light letters.
+      var variant = t === 'light' || t === 'exposure' ? t : (t === 'hc' || t === 'trashpolka') ? 'black' : 'dark';
       var color = (NEUTRAL.indexOf(t) >= 0) ? curAccent : 'purple';
       end = variant + '-' + color + '.svg';
     }
@@ -285,11 +291,10 @@
 
   function setTheme(name) {
     if (THEMES.indexOf(name) < 0) name = 'dark';
-    var wasTp = root.getAttribute('data-theme') === 'trashpolka';
-    if ((name === 'trashpolka') !== wasTp) {
+    if (accentKey(name) !== accentKey(root.getAttribute('data-theme'))) {
       var stored = null;
-      try { stored = localStorage.getItem(name === 'trashpolka' ? TP_ACCENT_KEY : 'knotes-accent'); } catch (e) {}
-      curAccent = stored || (name === 'trashpolka' ? 'red' : 'purple');
+      try { stored = localStorage.getItem(accentKey(name)); } catch (e) {}
+      curAccent = stored || (OWN[name] ? OWN[name].first : 'purple');
     }
     root.setAttribute('data-theme', name);
     try { localStorage.setItem('knotes-theme', name); } catch (e) {}
@@ -502,9 +507,9 @@
     savedAccent = localStorage.getItem('knotes-accent') || savedAccent;
     savedLang   = localStorage.getItem('knotes-lang')   || savedLang;
   } catch (e) {}
-  if (savedTheme === 'trashpolka') {
-    try { savedAccent = localStorage.getItem(TP_ACCENT_KEY); } catch (e) { savedAccent = null; }
-    savedAccent = savedAccent || 'red';
+  if (OWN[savedTheme]) {
+    try { savedAccent = localStorage.getItem(accentKey(savedTheme)); } catch (e) { savedAccent = null; }
+    savedAccent = savedAccent || OWN[savedTheme].first;
   }
   curAccent = savedAccent;
   setTheme(savedTheme);
@@ -557,7 +562,8 @@
     var left = box.left + parseFloat(style.paddingLeft) * scale - 1, right = box.right - parseFloat(style.paddingRight) * scale + 1;
     return [].some.call(bar.children, function (c) {
       var r = c.getBoundingClientRect();
-      return r.width > 0 && (r.left < left || r.right > right);
+      // An open menu hangs under the bar and takes no room in it.
+      return r.width > 0 && (r.left < left || r.right > right) && getComputedStyle(c).position !== 'absolute';
     });
   }
   function close() { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }

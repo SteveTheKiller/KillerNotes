@@ -2,7 +2,7 @@
 <html lang="en" data-theme="hc">
 <head>
 <meta charset="utf-8">
-<script>/* Apply saved theme + accent before first paint to avoid a reload flash */(function(){try{var d=document.documentElement,t=localStorage.getItem('knotes-theme');if(t){d.setAttribute('data-theme',t);if({dark:1,light:1,hc:1,trashpolka:1}[t]){var v=localStorage.getItem('knotes-av');if(v){var s=v.split('|');d.style.setProperty('--accent',s[0]);d.style.setProperty('--btn',s[1]);}}}}catch(e){}})();</script>
+<script>/* Apply saved theme + accent before first paint to avoid a reload flash */(function(){try{var d=document.documentElement,t=localStorage.getItem('knotes-theme');if(t){d.setAttribute('data-theme',t);if({dark:1,light:1,hc:1,trashpolka:1,exposure:1}[t]){var v=localStorage.getItem('knotes-av');if(v){var s=v.split('|');d.style.setProperty('--accent',s[0]);d.style.setProperty('--btn',s[1]);}}}}catch(e){}})();</script>
 <!-- A phone's camera opens this page with a sync code behind the #, when KillerNotes doesn't take the link by itself.
      A browser never sends that part anywhere, and neither does this page. So it has no visit counter. -->
 <link rel="preload" href="brand/KillerSans-Regular.ttf" as="font" type="font/ttf" crossorigin><link rel="preload" href="brand/Punktype.ttf" as="font" type="font/ttf" crossorigin>
@@ -30,6 +30,7 @@
 .join [hidden] { display: none; }
 </style>
 <link rel="stylesheet" href="landing-paper.css?v=3">
+<link rel="stylesheet" href="landing-exposure.css?v=1">
 </head>
 <body>
 <div class="shell" style="grid-template-columns: minmax(0, 1fr)">
@@ -61,9 +62,9 @@
 // The wordmark in the theme and accent somebody chose on this site, as updateLogos in kn.js does it.
 (function () {
   var theme = document.documentElement.getAttribute('data-theme'), accent = null;
-  var variant = { dark: 'dark', light: 'light', hc: 'black', trashpolka: 'black' }[theme];
-  try { accent = localStorage.getItem(theme === 'trashpolka' ? 'knotes-tp-accent' : 'knotes-accent'); } catch (e) {}
-  accent = accent || (theme === 'trashpolka' ? 'red' : 'purple');
+  var variant = { dark: 'dark', light: 'light', hc: 'black', trashpolka: 'black', exposure: 'exposure' }[theme];
+  try { accent = localStorage.getItem(theme === 'trashpolka' ? 'knotes-tp-accent' : theme === 'exposure' ? 'knotes-ex-accent' : 'knotes-accent'); } catch (e) {}
+  accent = accent || (theme === 'trashpolka' ? 'red' : theme === 'exposure' ? 'orange' : 'purple');
   document.querySelector('.wm-logo').src = 'brand/killernotes-whole-' + (variant ? variant + '-' + accent : theme) + '.svg';
 }());
 (function () {
