@@ -263,10 +263,9 @@
   // The wordmark is an SVG with the accent baked in, so it is swapped rather than recolored.
   // Files come from Killer Branding/make-logo-svgs.py and share a 3950-unit viewBox height with
   // every other app's, which is what keeps "Killer" the same size across all the sites.
-  // -whole- is the icon and the name in one piece, -logo- the name alone. The KillerMCP page has icons
-  // of its own beside the name, and a phone's top bar has no room for the icon (560px, as in kn.css).
+  // -whole- is the icon and the name in one piece, -logo- the name alone (class wm-words): in the top bar on
+  // phones, where landing-bar.css picks one of the two, and beside the KillerMCP page's own icons.
   // 'hc' is this site's name for the black family, whose six hexes differ from the dark ones.
-  var phoneBar = window.matchMedia('(max-width: 560px)');
   function updateLogos() {
     var t =root.getAttribute('data-theme');
     var end;
@@ -281,12 +280,8 @@
       end = variant + '-' + color + '.svg';
     }
     var imgs = document.querySelectorAll('img.wm-logo');
-    for (var i = 0; i < imgs.length; i++) {
-      var alone = imgs[i].classList.contains('mcp-brand-wordmark') || (phoneBar.matches && imgs[i].classList.contains('tb-wm'));
-      imgs[i].src = 'brand/killernotes-' + (alone ? 'logo-' : 'whole-') + end;
-    }
+    for (var i = 0; i < imgs.length; i++) imgs[i].src = 'brand/killernotes-' + (imgs[i].classList.contains('wm-words') ? 'logo-' : 'whole-') + end;
   }
-  phoneBar.addEventListener('change', updateLogos);
 
   function setTheme(name) {
     if (THEMES.indexOf(name) < 0) name = 'dark';

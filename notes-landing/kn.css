@@ -721,29 +721,12 @@ body img.help-wm {
   object-fit: contain;
 }
 /*90*/@media(min-width:766px){body .page-hero > img.wm-logo, body img.help-wm{height:round(clamp(90px, 17.2559vw, 149px), 1px)}}/*09*/
-/* The app's icon and name in one picture (killernotes-whole-*.svg). --wm is the height the name's file had before 2026-12-31,
-   and 1.295 times that gives "Killer" the same size in the new files. They have more empty space above and below, 11.3 and
-   11.5 percent of their height, which the margins take back. Their shadow is in the picture. */
-html .topbar > .tb-home > img.tb-wm { --tb-wm-h: 47.2266px; height: calc(var(--tb-wm-h) * 1.295); margin-block: calc(-6px - var(--tb-wm-h) * 0.1463) calc(-6px - var(--tb-wm-h) * 0.1489); }
-/*90*/@media(min-width:766px){html .topbar > .tb-home > img.tb-wm{--tb-wm-h:43px;margin-block:calc(-5px - var(--tb-wm-h) * 0.1463) calc(-5px - var(--tb-wm-h) * 0.1489)}}/*09*/
-html .hero2 > .hero-lockup > img.wm-logo { --wm: clamp(76px, 7.8vw, 108px); height: calc(var(--wm) * 1.295); width: auto; max-width: none; filter: none; }
-/*90*/@media(min-width:766px){html .hero2 > .hero-lockup > img.wm-logo{--wm:round(clamp(68px, 7.8vw, 97px), 1px)}}/*09*/
-/* The top of a page (landing-paper.css): the picture takes the room that --wm leaves in that row. */
-html .about-brand { --fit: 5.55; }
-html :is(#paper, .about-brand) > img.wm-logo { height: calc(var(--wm) * 1.295); margin-block: calc(var(--wm) * -0.1463) calc(var(--wm) * -0.1489); filter: none; }
-html .sums-bar > img.sums-wm { --wm: 22px; height: calc(var(--wm) * 1.295); margin-block: calc(var(--wm) * -0.1463) calc(var(--wm) * -0.1489); }
-/*90*/@media(min-width:766px){html .sums-bar > img.sums-wm{--wm:20px}}/*09*/
 body .engine-lockup img.wm-logo { height: 81.7383px; }
 /*90*/@media(min-width:766px){body .engine-lockup img.wm-logo{height:74px}}/*09*/
 @media (max-width: 600px) {
-  html .topbar > .tb-home > img.tb-wm { --tb-wm-h: 38.1445px; }
   body .engine-lockup img.wm-logo { height: 65.3906px; }
 }
 @media (max-width: 560px) {
-  /* Phones have the name without the icon in the bar (kn.js). It shrinks with the screen so the bar still fits. */
-  html .topbar > .tb-home > img.tb-wm { --tb-wm-h: min(28px, 6.5vw); margin-inline-start: calc(var(--tb-wm-h) * -0.106); }
-  /* 240px and 58vw were the width of the name alone, whose file was 4.467 times as wide as high. */
-  html .hero2 > .hero-lockup > img.wm-logo { --wm: min(53.7px, 12.98vw); }
   body .hero-info .hash { white-space: normal; overflow-wrap: anywhere; }
 }
 
