@@ -56,11 +56,30 @@ namespace KillerFamily.Theming
         // Whether the color that the words in the element inherit was set here.
         private static readonly DependencyProperty HandsDownProperty = DependencyProperty.RegisterAttached("HandsDown", typeof(bool), typeof(PaneColors), new PropertyMetadata(false));
 
+#if !(NET48 || WINDOWS)
+        // In Avalonia a dictionary has one owner, and a second element with the same one is an error. So each has its own copy.
+        private static readonly DependencyProperty CopyProperty = DependencyProperty.RegisterAttached("Copy", typeof(ResourceDictionary), typeof(PaneColors), new PropertyMetadata(null));
+
+        private static ResourceDictionary? Copy(ResourceDictionary? set)
+        {
+            if (set is null) return null;
+            var copy = new ResourceDictionary();
+            foreach (object key in set.Keys) copy[key] = set[key];
+            return copy;
+        }
+#endif
+
         private static void SetChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             var merged = ((FrameworkElement)d).Resources.MergedDictionaries;
+            var now = e.NewValue is ResourceDictionary { Count: > 0 } set ? set : null;
+#if NET48 || WINDOWS
             int at = e.OldValue is ResourceDictionary old ? merged.IndexOf(old) : -1;
-            if (e.NewValue is not ResourceDictionary { Count: > 0 } now) { if (at >= 0) merged.RemoveAt(at); }
+#else
+            int at = d.GetValue(CopyProperty) is ResourceDictionary old ? merged.IndexOf(old) : -1;
+            d.SetValue(CopyProperty, now = Copy(now));
+#endif
+            if (now is null) { if (at >= 0) merged.RemoveAt(at); }
             else if (at >= 0) merged[at] = now;
             else merged.Add(now);
             // A control has its words' color from its own style.
