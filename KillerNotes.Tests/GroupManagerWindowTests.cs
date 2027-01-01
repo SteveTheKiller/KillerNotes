@@ -92,8 +92,7 @@ namespace KillerNotes.Tests
             Assert.Equal(820, win.Width);
             Assert.Null(win.FindName("SortGroupBtn"));
             Assert.Null(win.FindName("HintText"));
-            var tree = (TreeView)win.FindName("Tree");
-            var columns = (Grid)((FrameworkElement)tree.Parent).Parent;
+            var columns = (Grid)win.FindName("PanesGrid");
             Assert.Equal(200, columns.ColumnDefinitions[0].Width.Value);
         });
 

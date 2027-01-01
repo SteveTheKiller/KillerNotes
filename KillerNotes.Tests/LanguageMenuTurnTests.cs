@@ -56,13 +56,18 @@ namespace KillerNotes.Tests
                 double gap = railOnRight ? railScreen.Left - menuScreen.Right : menuScreen.Left - railScreen.Right;
                 Assert.True(gap >= -1 && gap < 40, $"Menu {menuScreen} is not beside the rail {railScreen}.");
 
-                // A real click away closes it, as it closes any menu: in the pane, at the side away from the rail.
-                Point away = new(railOnRight ? paneScreen.Left + 60 : paneScreen.Right - 60, paneScreen.Top + paneScreen.Height / 2);
+                // A real click away closes it, as it closes any menu: in the pane, at the side away from the rail. With three columns
+                // the menu reaches over most of the pane, so the place has to be clear of it.
+                double across = railOnRight ? paneScreen.Left + 60 : paneScreen.Right - 60;
+                Rect covered = Rect.Inflate(menuScreen, 30, 30);
+                Point away = new[] { paneScreen.Top + paneScreen.Height / 2, paneScreen.Top + 60, paneScreen.Bottom - 60 }.Select(y => new Point(across, y))
+                    .FirstOrDefault(p => !covered.Contains(p));
+                Assert.True(away != default, $"The menu {menuScreen} leaves nothing of the page {paneScreen} to click on.");
                 Assert.True(SetCursorPos((int)away.X, (int)away.Y));
                 mouse_event(0x0002, 0, 0, 0, IntPtr.Zero);   // left button down
                 mouse_event(0x0004, 0, 0, 0, IntPtr.Zero);   // left button up
                 Pump(window);
-                Assert.False(menu.IsOpen, "A click away closes the turned menu.");
+                Assert.False(menu.IsOpen, $"A click away, at {away}, closes the turned menu {menuScreen} over the page {paneScreen}.");
                 Wait(window, 600);   // the close fade
                 Assert.Null(PresentationSource.FromVisual(menu));
             }

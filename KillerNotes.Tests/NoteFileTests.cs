@@ -111,8 +111,9 @@ namespace KillerNotes.Tests
         });
 
         /// <summary>WPF writes a recording's name where the engine leaves its picture. The app exports and copies a note with
-        /// recordings through RecordingText first (RecordingExportTests), so neither is ever in a file.</summary>
-        private static string Drawn(string page) => page.Replace("[Recording 0:00]", "<img src=\"data:image/png;base64,\"/>");
+        /// recordings through RecordingText first (RecordingExportTests), so neither is ever in a file. The name is in the language a
+        /// test running beside this one has the app in.</summary>
+        private static string Drawn(string page) => Regex.Replace(page, @"\[[^\[\]<>]+ 0:00\]", "<img src=\"data:image/png;base64,\"/>");
 
         private static void Compare(string name, string want, string got, List<string> wrong)
         {

@@ -59,7 +59,8 @@ namespace KillerNotes.Tests
                     { RoutedEvent = Keyboard.KeyUpEvent, Source = focused });
                 dialog.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
                 Assert.True(tree.ContextMenu.IsOpen);
-                tree.ContextMenu.Items.OfType<MenuItem>().Single().RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                Tile(tree.ContextMenu).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+                dialog.Dispatcher.Invoke(() => { }, DispatcherPriority.ContextIdle);
 
                 Assert.Equal(first, ThemeManager.GetSetting("FileDlgPinned"));
             }
@@ -74,6 +75,21 @@ namespace KillerNotes.Tests
                 Directory.Delete(folder, true);
             }
         });
+
+        // The card's one action.
+        private static System.Windows.Controls.Primitives.ButtonBase Tile(DependencyObject card)
+        {
+            static System.Collections.Generic.IEnumerable<DependencyObject> Under(DependencyObject at)
+            {
+                for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(at); i++)
+                {
+                    var child = System.Windows.Media.VisualTreeHelper.GetChild(at, i);
+                    yield return child;
+                    foreach (var below in Under(child)) yield return below;
+                }
+            }
+            return Under(card).OfType<System.Windows.Controls.Primitives.ButtonBase>().Single(b => b is Button && b.IsVisible);
+        }
 
         [StructLayout(LayoutKind.Sequential)]
         private struct CursorPoint { public int X; public int Y; }

@@ -15,7 +15,7 @@ namespace KillerNotes.Tests
     public sealed class SurfaceFollowupTests
     {
         [Fact]
-        public void ScrolledShortcutsStayInsideOneRoundedCardEdge() => CardColorBehaviorTests.WithShell((window, _) =>
+        public void ScrolledShortcutsStayInsideOneCardEdge() => CardColorBehaviorTests.WithShell((window, _) =>
         {
             MarkdownAuthoringTests.Ready(window);
             window.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice, PresentationSource.FromVisual(window), 0, Key.F1)
@@ -28,9 +28,11 @@ namespace KillerNotes.Tests
             window.UpdateLayout();
             Assert.True(scroller.VerticalOffset > 0);
             var contents = (Grid)scroller.Parent;
+            // The card's corners are square, so what scrolls shows right into them and not a pixel beyond.
             Assert.NotNull(contents.Clip);
-            Assert.False(contents.Clip.FillContains(new Point(0, 0)));
-            Assert.True(contents.Clip.FillContains(new Point(20, 20)));
+            Assert.True(contents.Clip.FillContains(new Point(0.5, 0.5)));
+            Assert.False(contents.Clip.FillContains(new Point(-1, 20)));
+            Assert.False(contents.Clip.FillContains(new Point(20, contents.ActualHeight + 1)));
             // The viewer's border is the top cue's rule. Its style names a color for whoever asks for one with a thickness.
             Assert.True(scroller.BorderThickness.Top == 0, "The scroll cue must not add a second rule below the card's border.");
         });

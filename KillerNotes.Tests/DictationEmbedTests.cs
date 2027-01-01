@@ -57,8 +57,14 @@ namespace KillerNotes.Tests
         private static void Set(DictationWindow pad, string name, object? value) =>
             (typeof(DictationWindow).GetField(name, Members) ?? throw new MissingFieldException(name)).SetValue(pad, value);
 
-        private static void Invoke(DictationWindow pad, string name, params object[] args) =>
-            (typeof(DictationWindow).GetMethod(name, Members) ?? throw new MissingMethodException(name)).Invoke(pad, args);
+        private static void Invoke(DictationWindow pad, string name, params object[] args)
+        {
+            var method = typeof(DictationWindow).GetMethod(name, Members) ?? throw new MissingMethodException(name);
+            // What the caller leaves out has its own value in the method.
+            var rest = Array.ConvertAll(method.GetParameters(), p => p.DefaultValue);
+            args.CopyTo(rest, 0);
+            method.Invoke(pad, rest);
+        }
 
         private static void TakeAndEmbed(DictationWindow pad)
         {
