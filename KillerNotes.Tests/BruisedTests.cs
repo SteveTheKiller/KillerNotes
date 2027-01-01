@@ -46,5 +46,31 @@ namespace KillerNotes.Tests
                 (ThemeManager.GetSetting, ThemeManager.SetSetting) = (get, set);
             }
         });
+
+        [Fact]
+        public void SepulchreStaysTealUntilAColorIsPicked() => Sta.RunApplication(() =>
+        {
+            var (get, set, theme) = (ThemeManager.GetSetting, ThemeManager.SetSetting, ThemeManager.Current);
+            var saved = new Dictionary<string, string> { ["Theme"] = "Sepulchre", ["DarkAccent"] = "Orange", ["BruisedAccent"] = "Green" };
+            AppTheme.Configure();
+            try
+            {
+                ThemeManager.GetSetting = key => saved.TryGetValue(key, out string value) ? value : null;
+                ThemeManager.SetSetting = (key, value) => saved[key] = value;
+                ThemeManager.Initialize();
+                Assert.Equal((Theme.Sepulchre, Accent.Teal), (ThemeManager.Current, ThemeManager.AccentChoiceFor(Theme.Sepulchre)));
+                Assert.Equal(("#ff8ccac8", "#ff30696d"), (Brush("PrimaryBrush"), Brush("SliderTrack")));
+                Assert.False(saved.ContainsKey("SepulchreAccent"));
+                ThemeManager.ApplyAccent(Theme.Sepulchre, Accent.Yellow);
+                ThemeManager.Initialize();
+                Assert.Equal(("#ffefd55f", "#ff795d00"), (Brush("PrimaryBrush"), Brush("SliderTrack")));
+                Assert.Equal(("Yellow", "Orange"), (saved["SepulchreAccent"], saved["DarkAccent"]));
+            }
+            finally
+            {
+                ThemeManager.Apply(theme);
+                (ThemeManager.GetSetting, ThemeManager.SetSetting) = (get, set);
+            }
+        });
     }
 }

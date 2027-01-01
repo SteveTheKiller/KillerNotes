@@ -75,15 +75,15 @@ namespace KillerNotes.Screens.Tests
             }, width, height);
         }
 
-        // The seven that take an accent are at the top, as in the Windows app (Shell/ThemeFlyout.cs), and the
-        // accents are only there while one of them is in use.
+        // The order of the Windows app's menu (Shell/ThemeFlyout.cs). The accents are only there while one of the
+        // eight themes that take them is in use.
         [Fact]
-        public async Task TheThemesWithAccentsComeFirstAndOnlyTheyShowAccents()
+        public async Task TheThemesAreInTheirOrderAndOnlyThoseWithAccentsShowThem()
         {
             Start();
             await Phone.Run(Folder, phone =>
             {
-                string[] order = ["Dark", "Light", "Black", "98SE", "Trash Polka", "Exposure", "Bruised", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning"];
+                string[] order = ["Dark", "Light", "Black", "98SE", "Trash Polka", "Exposure", "Bruised", "Mourning", "Sepulchre", "Ectoplasm", "Decay", "Malaise", "Delirium"];
                 foreach (string theme in order)
                 {
                     phone.App.CloseAll();
@@ -96,7 +96,7 @@ namespace KillerNotes.Screens.Tests
                     Dialogs.Theme(phone.App);
                     phone.Settle();
                     int accents = phone.App.GetVisualDescendants().OfType<Button>().Count(b => AccentNames(phone).Contains(AutomationProperties.GetName(b)));
-                    Assert.Equal((theme, Array.IndexOf(order, theme) < 7 ? 8 : 0), (theme, accents));
+                    Assert.Equal((theme, Array.IndexOf(order, theme) < 7 || theme == "Sepulchre" ? 8 : 0), (theme, accents));
                     if (theme is "Trash Polka" or "Decay") phone.Picture("60-order-" + theme.Replace(" ", ""));
                 }
             }, Width, Height);

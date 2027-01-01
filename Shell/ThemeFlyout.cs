@@ -17,7 +17,7 @@ namespace KillerNotes.Shell
         private static readonly Theme[] PickerThemes =
         [
             Theme.Dark, Theme.Light, Theme.Black, Theme.SE98, Theme.TrashPolka, Theme.Exposure, Theme.Bruised,
-            Theme.Ectoplasm, Theme.Decay, Theme.Malaise, Theme.Sepulchre, Theme.Delirium, Theme.Mourning
+            Theme.Mourning, Theme.Sepulchre, Theme.Ectoplasm, Theme.Decay, Theme.Malaise, Theme.Delirium
         ];
         private static readonly (Accent Accent, string Color)[] DarkStripColors =
         [(Accent.Red,"#DD504B"),(Accent.Orange,"#E8962C"), (Accent.Yellow, "#EAD900"),(Accent.Green,"#1EA54C"),(Accent.Teal,"#1FB8A8"),(Accent.Blue,"#4580D9"),(Accent.Purple,"#B982E3"), (Accent.Magenta, "#FF52C9")];
@@ -35,6 +35,8 @@ namespace KillerNotes.Shell
         [(Accent.Red,"#75090D"),(Accent.Orange,"#8A2D0B"), (Accent.Yellow, "#7C4906"),(Accent.Green,"#0F4C23"),(Accent.Teal,"#075156"),(Accent.Blue,"#0B366E"),(Accent.Purple,"#511D67"), (Accent.Magenta, "#720E3C")];
         private static readonly (Accent Accent, string Color)[] BruisedStripColors =
         [(Accent.Red,"#CC1A2B"),(Accent.Orange,"#E3701D"), (Accent.Yellow, "#EDD22E"),(Accent.Green,"#138A42"),(Accent.Teal,"#1A8888"),(Accent.Blue,"#1A7DB0"),(Accent.Purple,"#991FE8"), (Accent.Magenta, "#C63288")];
+        private static readonly (Accent Accent, string Color)[] SepulchreStripColors =
+        [(Accent.Red,"#8F5654"),(Accent.Orange,"#9D5113"), (Accent.Yellow, "#EDD14D"),(Accent.Green,"#507153"),(Accent.Teal,"#487074"),(Accent.Blue,"#4E6A8F"),(Accent.Purple,"#6E5F8C"), (Accent.Magenta, "#865772")];
         private readonly Dictionary<Theme, RadioButton> _themeRadios = [];
         private readonly List<Border> _accentStripDots = [];
         private Grid? _accentStripHost;
@@ -364,6 +366,7 @@ namespace KillerNotes.Shell
             Theme.TrashPolka => TrashPolkaStripColors,
             Theme.Exposure => ExposureStripColors,
             Theme.Bruised => BruisedStripColors,
+            Theme.Sepulchre => SepulchreStripColors,
             _ => DarkStripColors,
         };
 
