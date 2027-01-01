@@ -72,7 +72,7 @@ Hotkeys & keyboard map
 Everything has a key. F1 opens the shortcuts overlay with a full visual keyboard map; hold Ctrl, Shift or Alt to preview what each key does.
 
 Themes & accents
-13 themes, 69 looks: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised and Sepulchre each offer eight accent colors. Gradients follow the theme; 98SE stays flat. The theme menu can turn Film Grain on or off.
+13 themes, 76 looks: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning and Sepulchre each offer eight accent colors. Gradients follow the theme; 98SE stays flat. The theme menu can turn Film Grain on or off.
 
 Thirty languages
 The whole interface is translated into thirty languages, switchable live without a restart.","৮০টি Notepad ট্যাবের বদলে একটিমাত্র সার্চযোগ্য, এনক্রিপ্টেড নোটপ্যাড - রিচ টেক্সট, ইনলাইন ছবি, সত্যিকারের টেবিল, আর প্রতিটি নোট সবসময় সেভ থাকে, শেয়ারযোগ্য টিয়ার-অফ .knote ফাইল হিসেবে।
@@ -147,7 +147,7 @@ F4 Markdown ও HTML-এর সোর্স, রেন্ডার করা ও
 সবকিছুরই একটি কী আছে। F1 একটি পূর্ণ ভিজ্যুয়াল কীবোর্ড ম্যাপ সহ শর্টকাট ওভারলে খোলে; Ctrl, Shift বা Alt ধরে রাখলে প্রতিটি কী কী করে তার প্রিভিউ দেখায়।
 
 থিম & অ্যাকসেন্ট
-13টি থিম, 69টি চেহারা: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised ও Sepulchre প্রতিটিতে আটটি অ্যাকসেন্ট রঙ আছে। গ্রেডিয়েন্ট থিম অনুসরণ করে; 98SE সমতল থাকে। থিম মেনু থেকে ফিল্ম গ্রেইন চালু বা বন্ধ করা যায়।
+13টি থিম, 76টি চেহারা: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning ও Sepulchre প্রতিটিতে আটটি অ্যাকসেন্ট রঙ আছে। গ্রেডিয়েন্ট থিম অনুসরণ করে; 98SE সমতল থাকে। থিম মেনু থেকে ফিল্ম গ্রেইন চালু বা বন্ধ করা যায়।
 
 30টি ভাষা
 পুরো ইন্টারফেস 30টি ভাষায় অনূদিত, রিস্টার্ট ছাড়াই সঙ্গে সঙ্গে পরিবর্তনযোগ্য।","Jeden prohledávatelný, šifrovaný poznámkový blok místo 80 karet Poznámkového bloku - formátovaný text, vložené obrázky, skutečné tabulky a každá poznámka vždy uložená, sdílitelná jako odtržitelné soubory .knote.
@@ -222,7 +222,7 @@ Klávesové zkratky & mapa klávesnice
 Všechno má klávesu. F1 otevře překryv se zkratkami s úplnou vizuální mapou klávesnice; podržte Ctrl, Shift nebo Alt pro náhled toho, co každá klávesa dělá.
 
 Motivy & akcenty
-13 motivů, 69 vzhledů: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised a Sepulchre nabízejí každý osm barev akcentu. Přechody sledují motiv; 98SE zůstává plochý. Nabídka motivů umožňuje zapnout nebo vypnout filmové zrno.
+13 motivů, 76 vzhledů: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning a Sepulchre nabízejí každý osm barev akcentu. Přechody sledují motiv; 98SE zůstává plochý. Nabídka motivů umožňuje zapnout nebo vypnout filmové zrno.
 
 30 jazyků
 Celé rozhraní je přeloženo do 30 jazyků, přepínatelných za běhu bez restartu.","Ein durchsuchbarer, verschlüsselter Notizblock statt 80 Notepad-Tabs - Rich Text, eingebettete Bilder, echte Tabellen und jede Notiz immer gespeichert, teilbar als abtrennbare .knote-Dateien.
@@ -297,7 +297,7 @@ Hotkeys & Tastaturbelegung
 Alles hat eine Taste. F1 öffnet das Kürzel-Overlay mit einer vollständigen visuellen Tastaturkarte; halte Ctrl, Shift oder Alt, um eine Vorschau zu sehen, was jede Taste macht.
 
 Themes & Akzente
-13 Themen, 69 Varianten: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised und Sepulchre bieten jeweils acht Akzentfarben. Verläufe folgen dem Thema; 98SE bleibt flach. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.
+13 Themen, 76 Varianten: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning und Sepulchre bieten jeweils acht Akzentfarben. Verläufe folgen dem Thema; 98SE bleibt flach. Im Themenmenü lässt sich Filmkorn ein- oder ausschalten.
 
 30 Sprachen
 Die gesamte Oberfläche ist in 30 Sprachen übersetzt, live umschaltbar ohne Neustart.","Un seul bloc-notes chiffré et interrogeable au lieu de 80 onglets Notepad - texte enrichi, images intégrées, vrais tableaux, et chaque note toujours enregistrée, partageable sous forme de fichiers .knote détachables.
@@ -372,7 +372,7 @@ Raccourcis & plan du clavier
 Tout a sa touche. F1 ouvre la superposition des raccourcis avec une carte clavier visuelle complète ; maintenez Ctrl, Shift ou Alt pour prévisualiser l'action de chaque touche.
 
 Thèmes & accents
-13 thèmes, 69 apparences : Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised et Sepulchre offrent chacun huit couleurs d'accent. Les dégradés suivent le thème ; 98SE reste plat. Le menu des thèmes permet d'activer ou de désactiver le grain de film.
+13 thèmes, 76 apparences : Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning et Sepulchre offrent chacun huit couleurs d'accent. Les dégradés suivent le thème ; 98SE reste plat. Le menu des thèmes permet d'activer ou de désactiver le grain de film.
 
 30 langues
 Toute l'interface est traduite en 30 langues, changeables à la volée sans redémarrage.","Egy kereshető, titkosított jegyzettömb a 80 Jegyzettömb lap helyett - formázott szöveg, soron belüli képek, valódi táblázatok és minden mindig mentett jegyzet, megosztható letéphető .knote fájlként.
@@ -447,7 +447,7 @@ Gyorsbillentyűk és billentyűzet térkép
 Mindennek van kulcsa. Az F1 megnyitja a billentyűkombinációt egy teljes vizuális billentyűzettérképpel; tartsa lenyomva a Ctrl, a Shift vagy az Alt billentyűt az egyes billentyűk működésének előnézetéhez.
 
 Témák és hangsúlyok
-13 téma, 69 megjelenés: a Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised és Sepulchre egyenként nyolc kiemelőszínt kínál. Az átmenetek követik a témát; a 98SE sík marad. A témamenüben be- és kikapcsolható a filmszemcsézettség.
+13 téma, 76 megjelenés: a Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning és Sepulchre egyenként nyolc kiemelőszínt kínál. Az átmenetek követik a témát; a 98SE sík marad. A témamenüben be- és kikapcsolható a filmszemcsézettség.
 
 30 nyelv
 A teljes felület 30 nyelvre van lefordítva, újraindítás nélkül élőben kapcsolható.","Un solo blocco note cifrato e ricercabile invece di 80 schede di Notepad - testo formattato, immagini in linea, tabelle vere e ogni nota sempre salvata, condivisibile come file .knote a strappo.
@@ -522,7 +522,7 @@ Scorciatoie e mappa della tastiera
 Tutto ha un tasto. F1 apre il pannello delle scorciatoie con una mappa visiva completa della tastiera; tieni premuto Ctrl, Shift o Alt per vedere cosa fa ogni tasto.
 
 Temi e accenti
-13 temi, 69 aspetti: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised e Sepulchre offrono ciascuno otto colori di accento. Le sfumature seguono il tema; 98SE resta piatto. Il menu dei temi permette di attivare o disattivare la grana della pellicola.
+13 temi, 76 aspetti: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning e Sepulchre offrono ciascuno otto colori di accento. Le sfumature seguono il tema; 98SE resta piatto. Il menu dei temi permette di attivare o disattivare la grana della pellicola.
 
 30 lingue
 L'intera interfaccia è tradotta in 30 lingue, commutabili dal vivo senza riavvio.","80個のメモ帳タブの代わりに、検索可能で暗号化された1つのノートを。リッチテキスト、インライン画像、本格的な表に対応し、すべてのメモは常に保存され、切り離せる.knoteファイルとして共有できます。
@@ -597,7 +597,7 @@ F4 で Markdown と HTML のソース、表示、分割を切り替えます。�
 すべてにキーが割り当てられています。F1 で完全なビジュアルキーボードマップ付きのショートカットオーバーレイを開き、Ctrl、Shift、Alt を押し続けると各キーの動作をプレビューできます。
 
 テーマ & アクセント
-13テーマ、69通りの外観。Dark、Light、Black、98SE、Trash Polka、Exposure、Bruised、Sepulchre はそれぞれ8色のアクセントを選べます。グラデーションはテーマに従い、98SE は単色です。 テーマメニューでフィルムグレインをオンまたはオフにできます。
+13テーマ、76通りの外観。Dark、Light、Black、98SE、Trash Polka、Exposure、Bruised、Mourning、Sepulchre はそれぞれ8色のアクセントを選べます。グラデーションはテーマに従い、98SE は単色です。 テーマメニューでフィルムグレインをオンまたはオフにできます。
 
 30の言語
 インターフェース全体が30の言語に翻訳され、再起動なしでその場で切り替えられます。","80 Notepad қойындысының орнына іздеуге болатын, шифрланған бір блокнот - пішімделген мәтін, ішкі суреттер, шынайы кестелер және әрқашан сақталған әр жазба, жұлып берілетін .knote файлдары арқылы бөлісуге болады.
@@ -672,7 +672,7 @@ F4 Markdown және HTML үшін Бастапқы, Көрсетілген жә
 Бәрінің пернесі бар. F1 толық көрнекі пернетақта картасы бар тіркесімдер жапсырмасын ашады; әр перне не істейтінін көру үшін Ctrl, Shift немесе Alt басып тұрыңыз.
 
 Тақырыптар және акценттер
-13 тақырып, 69 көрініс: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised және Sepulchre әрқайсысы сегіз екпін түсін ұсынады. Градиенттер тақырыпқа сай; 98SE біртегіс қалады. Тақырыптар мәзірінде пленка түйіршігін қосуға немесе өшіруге болады.
+13 тақырып, 76 көрініс: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning және Sepulchre әрқайсысы сегіз екпін түсін ұсынады. Градиенттер тақырыпқа сай; 98SE біртегіс қалады. Тақырыптар мәзірінде пленка түйіршігін қосуға немесе өшіруге болады.
 
 30 тіл
 Бүкіл интерфейс 30 тілге аударылған, қайта іске қоспай тірідей ауысады.","Én søkbar, kryptert notatblokk i stedet for 80 Notisblokk-faner - rik tekst, bilder på linjen, ekte tabeller og hvert notat alltid lagret, kan deles som .knote-filer.
@@ -747,7 +747,7 @@ Hurtigtaster og tastaturkart
 Alt har en tast. F1 åpner hurtigtastoverlegget med et fullt visuelt tastaturkart; hold inne Ctrl, Shift eller Alt for å forhåndsvise hva hver tast gjør.
 
 Temaer og aksenter
-13 temaer, 69 utseender: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised og Sepulchre tilbyr åtte aksentfarger hver. Gradienter følger temaet; 98SE forblir flatt. Temamenyen kan slå filmkorn av eller på.
+13 temaer, 76 utseender: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning og Sepulchre tilbyr åtte aksentfarger hver. Gradienter følger temaet; 98SE forblir flatt. Temamenyen kan slå filmkorn av eller på.
 
 30 språk
 Hele grensesnittet er oversatt til 30 språk, som kan byttes live uten omstart.","Jeden przeszukiwalny, szyfrowany notatnik zamiast 80 kart Notatnika - formatowany tekst, obrazy w treści, prawdziwe tabele i każda notatka zawsze zapisana, do udostępniania jako odrywane pliki .knote.
@@ -822,7 +822,7 @@ Skróty & mapa klawiatury
 Wszystko ma swój klawisz. F1 otwiera nakładkę skrótów z pełną wizualną mapą klawiatury; przytrzymaj Ctrl, Shift lub Alt, aby podejrzeć, co robi każdy klawisz.
 
 Motywy & akcenty
-13 motywów, 69 wyglądów: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised i Sepulchre oferują po osiem kolorów akcentu. Gradienty stosują motyw; 98SE pozostaje płaski. Menu motywów pozwala włączyć lub wyłączyć ziarno filmowe.
+13 motywów, 76 wyglądów: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning i Sepulchre oferują po osiem kolorów akcentu. Gradienty stosują motyw; 98SE pozostaje płaski. Menu motywów pozwala włączyć lub wyłączyć ziarno filmowe.
 
 30 języków
 Cały interfejs jest przetłumaczony na 30 języków, przełączanych na żywo bez restartu.","Um bloco de notas pesquisável e criptografado no lugar de 80 abas do Bloco de Notas: texto rico, imagens em linha, tabelas de verdade e cada nota sempre salva, compartilhável em arquivos .knote destacáveis.
@@ -897,7 +897,7 @@ Atalhos & mapa do teclado
 Tudo tem uma tecla. F1 abre a tela de atalhos com um mapa visual completo do teclado; segure Ctrl, Shift ou Alt para ver o que cada tecla faz.
 
 Temas & destaques
-13 temas, 69 visuais: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised e Sepulchre oferecem oito cores de destaque cada. Os gradientes acompanham o tema; 98SE permanece plano. O menu de temas permite ativar ou desativar o grão de filme.
+13 temas, 76 visuais: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning e Sepulchre oferecem oito cores de destaque cada. Os gradientes acompanham o tema; 98SE permanece plano. O menu de temas permite ativar ou desativar o grão de filme.
 
 30 idiomas
 Toda a interface está traduzida para 30 idiomas, alternáveis ao vivo sem reiniciar.","Один блокнот с поиском и шифрованием вместо 80 вкладок Блокнота - форматированный текст, встроенные изображения, настоящие таблицы и каждая заметка всегда сохранена, с обменом отрывными файлами .knote.
@@ -972,7 +972,7 @@ F4 переключает Исходник, Отображение и Разде
 У всего есть клавиша. F1 открывает наложение с сочетаниями и полной визуальной картой клавиатуры; удерживайте Ctrl, Shift или Alt, чтобы посмотреть, что делает каждая клавиша.
 
 Темы и акценты
-13 тем, 69 вариантов: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised и Sepulchre предлагают по восемь акцентных цветов. Градиенты следуют теме; 98SE остаётся плоской. В меню тем можно включить или выключить зернистость плёнки.
+13 тем, 76 вариантов: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning и Sepulchre предлагают по восемь акцентных цветов. Градиенты следуют теме; 98SE остаётся плоской. В меню тем можно включить или выключить зернистость плёнки.
 
 30 языков
 Весь интерфейс переведён на 30 языков, переключаемых на лету без перезапуска.","80 Not Defteri sekmesi yerine tek bir aranabilir, şifreli not defteri - zengin metin, satır içi görseller, gerçek tablolar ve her zaman kaydedilen, koparılabilir .knote dosyaları olarak paylaşılabilen notlar.
@@ -1047,7 +1047,7 @@ Kısayol tuşları & klavye haritası
 Her şeyin bir tuşu var. F1, tam görsel klavye haritasıyla kısayol katmanını açar; her tuşun ne yaptığını önizlemek için Ctrl, Shift ya da Alt'ı basılı tutun.
 
 Temalar & vurgular
-13 tema, 69 görünüm: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised ve Sepulchre sekizer vurgu rengi sunar. Geçişler temayı izler; 98SE düz kalır. Tema menüsünden Film Tanesi açılıp kapatılabilir.
+13 tema, 76 görünüm: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning ve Sepulchre sekizer vurgu rengi sunar. Geçişler temayı izler; 98SE düz kalır. Tema menüsünden Film Tanesi açılıp kapatılabilir.
 
 30 dil
 Arayüzün tamamı 30 dile çevrildi; yeniden başlatmadan anında değiştirilebilir.","Один зашифрований блокнот із пошуком замість 80 вкладок Notepad - форматований текст, зображення в тексті, справжні таблиці й кожна нотатка завжди збережена, з можливістю ділитися відривними файлами .knote.
@@ -1122,7 +1122,7 @@ F4 перемикає Джерело, Відображення та Розділ
 Усе має клавішу. F1 відкриває накладання скорочень із повною візуальною картою клавіатури; утримуйте Ctrl, Shift чи Alt, щоб побачити, що робить кожна клавіша.
 
 Теми та акценти
-13 тем, 69 виглядів: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised і Sepulchre пропонують по вісім акцентних кольорів. Градієнти відповідають темі; 98SE залишається плоскою. У меню тем можна ввімкнути або вимкнути зернистість плівки.
+13 тем, 76 виглядів: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning і Sepulchre пропонують по вісім акцентних кольорів. Градієнти відповідають темі; 98SE залишається плоскою. У меню тем можна ввімкнути або вимкнути зернистість плівки.
 
 Тридцять мов
 Весь інтерфейс перекладено тридцятьма мовами з перемиканням наживо без перезапуску.","Một sổ tay có thể tìm kiếm, được mã hóa thay vì 80 tab Notepad - văn bản phong phú, hình ảnh nhúng, bảng thực sự, và mọi ghi chú luôn được lưu, có thể chia sẻ dưới dạng tệp .knote có thể tách ra.
@@ -1197,7 +1197,7 @@ Phím tắt & bản đồ bàn phím
 Mọi thứ đều có một phím. F1 mở lớp phủ các phím tắt với bản đồ bàn phím trực quan đầy đủ; giữ Ctrl, Shift hoặc Alt để xem trước chức năng của từng phím.
 
 Chủ đề & dấu nhấn
-13 chủ đề, 69 diện mạo: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised và Sepulchre có tám màu nhấn mỗi chủ đề. Chuyển sắc theo chủ đề; 98SE giữ màu phẳng. Menu chủ đề cho phép bật hoặc tắt hạt phim.
+13 chủ đề, 76 diện mạo: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning và Sepulchre có tám màu nhấn mỗi chủ đề. Chuyển sắc theo chủ đề; 98SE giữ màu phẳng. Menu chủ đề cho phép bật hoặc tắt hạt phim.
 
 30 ngôn ngữ
 Toàn bộ giao diện được dịch sang 30 ngôn ngữ, có thể chuyển đổi trực tiếp mà không cần khởi động lại.","一个可搜索、加密的记事本，取代 80 个 Notepad 标签页 - 富文本、内嵌图片、真正的表格，每条笔记始终自动保存，可作为可撕下的 .knote 文件分享。
@@ -1272,7 +1272,7 @@ F4 在 Markdown 和 HTML 的源码、渲染和分栏视图间切换。原生 WPF
 一切皆有快捷键。F1 打开快捷键浮层，附带完整的可视化键盘图；按住 Ctrl、Shift 或 Alt 即可预览每个按键的功能。
 
 主题&强调色
-13种主题，69种外观：Dark、Light、Black、98SE、Trash Polka、Exposure、Bruised 和 Sepulchre 各提供8种强调色。渐变遵循主题，98SE 保持纯色。 主题菜单可开启或关闭胶片颗粒。
+13种主题，76种外观：Dark、Light、Black、98SE、Trash Polka、Exposure、Bruised、Mourning 和 Sepulchre 各提供8种强调色。渐变遵循主题，98SE 保持纯色。 主题菜单可开启或关闭胶片颗粒。
 
 30种语言
 整个界面已翻译成30种语言，无需重启即可实时切换。","一個可搜尋、加密的記事本，取代 80 個記事本分頁 - 支援豐富文字、內嵌圖片、真正的表格，每則筆記永遠自動儲存，還能撕下成 .knote 檔分享。
@@ -1347,7 +1347,7 @@ F4 在 Markdown 和 HTML 的原始碼、呈現和分欄檢視間切換。原生 
 每項操作都有對應按鍵。F1 開啟快捷鍵疊層，附完整的視覺化鍵盤圖；按住 Ctrl、Shift 或 Alt 即可預覽每個鍵的作用。
 
 主題與強調色
-13種佈景主題，69種外觀：Dark、Light、Black、98SE、Trash Polka、Exposure、Bruised 和 Sepulchre 各提供8種強調色。漸層遵循佈景主題，98SE 保持純色。 主題選單可開啟或關閉膠片顆粒。
+13種佈景主題，76種外觀：Dark、Light、Black、98SE、Trash Polka、Exposure、Bruised、Mourning 和 Sepulchre 各提供8種強調色。漸層遵循佈景主題，98SE 保持純色。 主題選單可開啟或關閉膠片顆粒。
 
 30種語言
 整個介面已翻譯成30種語言，無需重啟即可即時切換。","Ena šifrirana beležnica z iskanjem namesto 80 zavihkov Beležnice. Obogateno besedilo, vdelane slike, prave tabele in vedno shranjeni zapiski, ki jih lahko delite kot samostojne datoteke .knote.
@@ -1422,7 +1422,7 @@ Bližnjice in zemljevid tipkovnice
 Vsako dejanje ima tipko. F1 odpre pregled bližnjic s celotnim zemljevidom tipkovnice. Držite Ctrl, Shift ali Alt za predogled dejanj posameznih tipk.
 
 Teme in poudarki
-13 tem, 69 videzov: Temna, Svetla, Črna, 98SE, Trash Polka, Osvetlitev, Modrica in Grobnica imajo vsaka osem barv poudarka. Prelivi sledijo temi, 98SE pa ostane ploska. V meniju tem lahko vklopite ali izklopite filmsko zrnatost.
+13 tem, 76 videzov: Temna, Svetla, Črna, 98SE, Trash Polka, Osvetlitev, Modrica, Žalovanje in Grobnica imajo vsaka osem barv poudarka. Prelivi sledijo temi, 98SE pa ostane ploska. V meniju tem lahko vklopite ali izklopite filmsko zrnatost.
 
 Trideset jezikov
 Celoten vmesnik je preveden v trideset jezikov, med katerimi lahko preklapljate takoj brez ponovnega zagona.","Un bloc de notas cifrado y con búsqueda en lugar de 80 pestañas del Bloc de notas: texto enriquecido, imágenes en línea, tablas reales y cada nota siempre guardada, compartible como archivos .knote desprendibles.
@@ -1497,7 +1497,7 @@ Atajos y mapa de teclado
 Todo tiene una tecla. F1 abre la superposición de atajos con un mapa visual completo del teclado; mantén Ctrl, Shift o Alt para previsualizar qué hace cada tecla.
 
 Temas y acentos
-13 temas, 69 aspectos: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised y Sepulchre ofrecen ocho colores de acento cada uno. Los degradados siguen el tema; 98SE conserva un diseño plano. El menú de temas permite activar o desactivar el grano de película.
+13 temas, 76 aspectos: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning y Sepulchre ofrecen ocho colores de acento cada uno. Los degradados siguen el tema; 98SE conserva un diseño plano. El menú de temas permite activar o desactivar el grano de película.
 
 Treinta idiomas
 Toda la interfaz está traducida a treinta idiomas, que puedes cambiar al instante sin reiniciar.","Ett sökbart, krypterat anteckningsblock i stället för 80 Anteckningar-flikar - formaterad text, bilder i texten, riktiga tabeller och varje anteckning alltid sparad, delbar som avrivbara .knote-filer.
@@ -1572,7 +1572,7 @@ Kortkommandon och tangentbordskarta
 Allt har en tangent. F1 öppnar genvägsöverlägget med en fullständig visuell tangentbordskarta, och håller du ned Ctrl, Skift eller Alt ser du vad varje tangent gör.
 
 Teman och accenter
-13 teman, 69 utseenden: Mörkt, Ljust, Svart, 98SE, Trash Polka, Exponering, Blåmärke och Gravkammare har vardera åtta accentfärger. Toningar följer temat, 98SE förblir platt. I temamenyn kan du slå på eller av Filmkorn.
+13 teman, 76 utseenden: Mörkt, Ljust, Svart, 98SE, Trash Polka, Exponering, Blåmärke, Sorg och Gravkammare har vardera åtta accentfärger. Toningar följer temat, 98SE förblir platt. I temamenyn kan du slå på eller av Filmkorn.
 
 Trettio språk
 Hela gränssnittet är översatt till trettio språk och kan bytas live utan omstart. ","검색할 수 있는 암호화된 메모장 하나로 메모장 탭 80개를 대신하세요. 서식 있는 텍스트, 인라인 이미지, 진짜 표를 지원하고, 모든 메모가 항상 저장되며, 떼어 내는 .knote 파일로 공유할 수 있습니다.
@@ -1647,7 +1647,7 @@ F4는 Markdown과 HTML에 대해 소스, 렌더링, 분할 보기를 차례로 �
 모든 기능에 키가 있습니다. F1을 누르면 시각적인 전체 키보드 맵이 있는 단축키 오버레이가 열리고, Ctrl, Shift, Alt 키를 누르고 있으면 각 키의 기능을 미리 볼 수 있습니다.
 
 테마와 강조 색
-13가지 테마, 69가지 모습. 어두운 테마, 밝은 테마, 검정, 98SE, Trash Polka, 노출, 멍, 무덤은 각각 여덟 가지 강조 색을 제공합니다. 그라데이션은 테마를 따르고 98SE는 평면으로 유지됩니다. 테마 메뉴에서 필름 그레인을 켜거나 끌 수 있습니다.
+13가지 테마, 76가지 모습. 어두운 테마, 밝은 테마, 검정, 98SE, Trash Polka, 노출, 멍, 애도, 무덤은 각각 여덟 가지 강조 색을 제공합니다. 그라데이션은 테마를 따르고 98SE는 평면으로 유지됩니다. 테마 메뉴에서 필름 그레인을 켜거나 끌 수 있습니다.
 
 서른 가지 언어
 인터페이스 전체가 서른 가지 언어로 번역되어 있으며 다시 시작하지 않고 즉시 전환할 수 있습니다.","دفتر ملاحظات واحد قابل للبحث ومشفّر بدلًا من 80 تبويبًا في Notepad: نص منسّق وصور مضمّنة وجداول حقيقية، وكل ملاحظة محفوظة دائمًا، ويمكن مشاركتها كملفات .knote قابلة للفصل.
@@ -1722,7 +1722,7 @@ F4는 Markdown과 HTML에 대해 소스, 렌더링, 분할 보기를 차례로 �
 لكل أمر مفتاح. يفتح F1 لوحة الاختصارات مع خريطة مرئية كاملة للوحة المفاتيح، واضغط مع الاستمرار على Ctrl أو Shift أو Alt لمعاينة وظيفة كل مفتاح.
 
 سمات وألوان مميزة
-13 سمة و69 مظهرًا: تقدم السمات Dark وLight وBlack و98SE وTrash Polka وExposure وBruised وSepulchre ثمانية ألوان مميزة لكل منها. تتبع التدرجات السمة، وتبقى 98SE مسطحة. ويمكن من قائمة السمة تشغيل حبيبات الفيلم أو إيقافها.
+13 سمة و76 مظهرًا: تقدم السمات Dark وLight وBlack و98SE وTrash Polka وExposure وBruised وMourning وSepulchre ثمانية ألوان مميزة لكل منها. تتبع التدرجات السمة، وتبقى 98SE مسطحة. ويمكن من قائمة السمة تشغيل حبيبات الفيلم أو إيقافها.
 
 ثلاثون لغة
 الواجهة كاملة مترجمة إلى ثلاثين لغة، ويمكن التبديل بينها فورًا دون إعادة تشغيل.","פנקס אחד, ניתן לחיפוש ומוצפן, במקום 80 לשוניות של Notepad: טקסט עשיר, תמונות בתוך ההערה, טבלאות אמיתיות, וכל הערה נשמרת תמיד, עם אפשרות לשיתוף כקובצי .knote שנגררים החוצה.
@@ -1797,7 +1797,7 @@ F4 עובר בין מקור, תצוגה מעובדת ותצוגה מפוצלת �
 לכל דבר יש מקש. F1 פותח את שכבת הקיצורים עם מפת מקלדת חזותית מלאה. החזיקו Ctrl, Shift או Alt כדי לראות מראש מה כל מקש עושה.
 
 ערכות נושא וצבעי הדגשה
-13 ערכות נושא, 69 מראות: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised ו-Sepulchre מציעות כל אחת שמונה צבעי הדגשה. מעברי הצבע עוקבים אחרי ערכת הנושא, ו-98SE נשארת שטוחה. מתפריט ערכת הנושא אפשר להפעיל או לכבות את גרעיניות הסרט.
+13 ערכות נושא, 76 מראות: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning ו-Sepulchre מציעות כל אחת שמונה צבעי הדגשה. מעברי הצבע עוקבים אחרי ערכת הנושא, ו-98SE נשארת שטוחה. מתפריט ערכת הנושא אפשר להפעיל או לכבות את גרעיניות הסרט.
 
 שלושים שפות
 כל הממשק מתורגם לשלושים שפות, עם החלפה חיה בלי הפעלה מחדש.","یک دفترچه یادداشت قابل جستجو و رمزگذاری‌شده به‌جای 80 زبانه Notepad: متن غنی، تصاویر درون‌خطی، جدول‌های واقعی و ذخیره‌شدن همیشگی همه یادداشت‌ها، با قابلیت اشتراک‌گذاری به‌صورت فایل‌های جداشدنی .knote.
@@ -1872,7 +1872,7 @@ F4 برای Markdown و HTML بین منبع، رندرشده و دوپنجره�
 همه چیز یک کلید دارد. F1 پوشش میان‌برها را با یک نقشه تصویری کامل صفحه‌کلید باز می‌کند. Ctrl، Shift یا Alt را نگه دارید تا کار هر کلید را ببینید.
 
 طرح‌های زمینه و رنگ‌های تأکید
-13 طرح زمینه و 69 ظاهر: Dark، Light، Black، 98SE، Trash Polka، Exposure، Bruised و Sepulchre هرکدام هشت رنگ تأکید دارند. شیب‌های رنگی از طرح زمینه پیروی می‌کنند و 98SE تخت می‌ماند. منوی طرح زمینه می‌تواند Film Grain را روشن یا خاموش کند.
+13 طرح زمینه و 76 ظاهر: Dark، Light، Black، 98SE، Trash Polka، Exposure، Bruised، Mourning و Sepulchre هرکدام هشت رنگ تأکید دارند. شیب‌های رنگی از طرح زمینه پیروی می‌کنند و 98SE تخت می‌ماند. منوی طرح زمینه می‌تواند Film Grain را روشن یا خاموش کند.
 
 سی زبان
 کل رابط به سی زبان ترجمه شده است و بدون راه‌اندازی دوباره، به‌صورت زنده قابل تغییر است.","ایک تلاش کے قابل، انکرپٹڈ Notepad، 80 Notepad ٹیبز کی جگہ: رچ ٹیکسٹ، ان لائن تصاویر، اصلی ٹیبلز، ہر نوٹ ہمیشہ محفوظ، اور .knote فائلوں کے طور پر شیئر کرنے کے قابل۔
@@ -1947,7 +1947,7 @@ F4 Markdown اور HTML کے لیے ماخذ، رینڈر شدہ اور تقسی
 ہر چیز کی ایک کی ہے۔ F1 شارٹ کٹس کا اوورلے کھولتا ہے جس میں مکمل بصری کی بورڈ نقشہ ہے، اور Ctrl، Shift یا Alt دبائے رکھیں تو ہر کی کا کام پہلے سے نظر آ جاتا ہے۔
 
 تھیمز اور ایکسنٹس
-13 تھیمز، 69 انداز: Dark، Light، Black، 98SE، Trash Polka، Exposure، Bruised اور Sepulchre میں سے ہر ایک آٹھ ایکسنٹ رنگ پیش کرتا ہے۔ گریڈینٹس تھیم کے ساتھ چلتے ہیں، جبکہ 98SE سپاٹ رہتا ہے۔ تھیم مینو سے فلم گرین آن یا آف کی جا سکتی ہے۔
+13 تھیمز، 76 انداز: Dark، Light، Black، 98SE، Trash Polka، Exposure، Bruised، Mourning اور Sepulchre میں سے ہر ایک آٹھ ایکسنٹ رنگ پیش کرتا ہے۔ گریڈینٹس تھیم کے ساتھ چلتے ہیں، جبکہ 98SE سپاٹ رہتا ہے۔ تھیم مینو سے فلم گرین آن یا آف کی جا سکتی ہے۔
 
 تیس زبانیں
 پوری انٹرفیس تیس زبانوں میں ترجمہ شدہ ہے اور ری اسٹارٹ کے بغیر لائیو بدلی جا سکتی ہے۔","Notepad के 80 टैब की जगह एक ही खोजने योग्य, एन्क्रिप्टेड नोटपैड: रिच टेक्स्ट, इनलाइन चित्र, असली तालिकाएँ, हर नोट हमेशा सहेजा हुआ, और .knote फ़ाइलों के रूप में आसानी से साझा करने योग्य।
@@ -2022,7 +2022,7 @@ F4 Markdown और HTML के लिए Source, Rendered और Split दृश
 हर काम के लिए एक कुंजी है। F1 शॉर्टकट ओवरले खोलता है, जिसमें पूरा दृश्य कीबोर्ड मैप है। Ctrl, Shift या Alt दबाए रखें और देखें कि हर कुंजी क्या करती है।
 
 थीम और एक्सेंट
-13 थीम, 69 रूप: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised और Sepulchre, हर एक में आठ एक्सेंट रंग। ग्रेडिएंट थीम के साथ चलते हैं, और 98SE सपाट रहता है। थीम मेनू से Film Grain चालू या बंद किया जा सकता है।
+13 थीम, 76 रूप: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning और Sepulchre, हर एक में आठ एक्सेंट रंग। ग्रेडिएंट थीम के साथ चलते हैं, और 98SE सपाट रहता है। थीम मेनू से Film Grain चालू या बंद किया जा सकता है।
 
 तीस भाषाएँ
 पूरा इंटरफ़ेस तीस भाषाओं में अनूदित है, और रीस्टार्ट किए बिना तुरंत बदला जा सकता है।","Satu buku catatan terenkripsi yang bisa dicari, sebagai ganti 80 tab Notepad: teks kaya, gambar sebaris, tabel sungguhan, dan setiap catatan selalu tersimpan, serta bisa dibagikan sebagai file .knote sobekan.
@@ -2097,7 +2097,7 @@ Tombol pintas & peta keyboard
 Semuanya punya tombol. F1 membuka hamparan pintasan dengan peta keyboard visual lengkap; tahan Ctrl, Shift, atau Alt untuk melihat fungsi setiap tombol.
 
 Tema & aksen
-13 tema, 69 tampilan: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, dan Sepulchre masing-masing menawarkan delapan warna aksen. Gradien mengikuti tema; 98SE tetap datar. Menu tema bisa menyalakan atau mematikan Film Grain.
+13 tema, 76 tampilan: Dark, Light, Black, 98SE, Trash Polka, Exposure, Bruised, Mourning, dan Sepulchre masing-masing menawarkan delapan warna aksen. Gradien mengikuti tema; 98SE tetap datar. Menu tema bisa menyalakan atau mematikan Film Grain.
 
 Tiga puluh bahasa
 Seluruh antarmuka diterjemahkan ke tiga puluh bahasa, dan bisa diganti langsung tanpa memulai ulang.","Eén doorzoekbaar, versleuteld notitieblok in plaats van 80 tabbladen in Kladblok: opgemaakte tekst, afbeeldingen in de tekst, echte tabellen en elke notitie altijd opgeslagen, te delen als losse .knote-bestanden.
@@ -2172,7 +2172,7 @@ Sneltoetsen & toetsenbordkaart
 Alles heeft een toets. F1 opent het overzicht van sneltoetsen met een volledige visuele toetsenbordkaart; houd Ctrl, Shift of Alt ingedrukt om te zien wat elke toets doet.
 
 Thema's & accenten
-13 thema's, 69 uiterlijken: Donker, Licht, Zwart, 98SE, Trash Polka, Belichting, Gekneusd en Graftombe hebben elk acht accentkleuren. Verlopen volgen het thema; 98SE blijft vlak. In het themamenu zet je de filmkorrel aan of uit.
+13 thema's, 76 uiterlijken: Donker, Licht, Zwart, 98SE, Trash Polka, Belichting, Gekneusd, Rouw en Graftombe hebben elk acht accentkleuren. Verlopen volgen het thema; 98SE blijft vlak. In het themamenu zet je de filmkorrel aan of uit.
 
 Dertig talen
 De hele interface is vertaald in dertig talen, die je wisselt zonder opnieuw te starten.","สมุดโน้ตเข้ารหัสเล่มเดียวที่ค้นหาได้ทุกอย่าง แทนแท็บ Notepad 80 แท็บ: ข้อความจัดรูปแบบได้ รูปภาพในเนื้อหา ตารางจริง และทุกโน้ตถูกบันทึกไว้เสมอ แชร์เป็นไฟล์ .knote ที่ฉีกออกไปได้ทีละแผ่น
@@ -2247,7 +2247,7 @@ F4 สลับระหว่างต้นฉบับ แสดงผล แ
 ทุกอย่างมีปุ่มของตัวเอง F1 เปิดหน้าแป้นลัดพร้อมแผนผังแป้นพิมพ์แบบภาพครบถ้วน กด Ctrl, Shift หรือ Alt ค้างไว้เพื่อดูว่าแต่ละปุ่มทำอะไร
 
 ธีมและสีเน้น
-13 ธีม 69 แบบ: มืด สว่าง ดำ 98SE Trash Polka การเปิดรับแสง ฟกช้ำ และสุสาน มีสีเน้นให้เลือกธีมละแปดสี การไล่สีเป็นไปตามธีม ส่วน 98SE เป็นสีเรียบ เปิดหรือปิดเกรนฟิล์มได้จากเมนูธีม
+13 ธีม 76 แบบ: มืด สว่าง ดำ 98SE Trash Polka การเปิดรับแสง ฟกช้ำ ไว้อาลัย และสุสาน มีสีเน้นให้เลือกธีมละแปดสี การไล่สีเป็นไปตามธีม ส่วน 98SE เป็นสีเรียบ เปิดหรือปิดเกรนฟิล์มได้จากเมนูธีม
 
 สามสิบภาษา
 ส่วนติดต่อผู้ใช้ทั้งหมดแปลไว้สามสิบภาษา สลับได้ทันทีโดยไม่ต้องเริ่มแอปใหม่"
