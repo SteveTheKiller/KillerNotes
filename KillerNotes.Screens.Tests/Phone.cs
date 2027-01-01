@@ -276,10 +276,11 @@ namespace KillerNotes.Screens.Tests
         {
             var icon = button.GetVisualDescendants().Single(IsIcon);
             if (icon is Avalonia.Controls.Shapes.Path line) return line.Data!.Bounds.Inflate(line.StrokeThickness / 2).TransformToAABB(line.TransformToVisual(Window)!.Value);
-            var shapes = typeof(KillerIcon).GetField("_shapes", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(icon)!;
-            var parts = new[] { "Body", "Over" }.Select(name => shapes.GetType().GetProperty(name)!.GetValue(shapes)).OfType<Avalonia.Media.Geometry>().Select(part => part.Bounds);
-            double unit = icon.Bounds.Width / KillerFamily.Controls.KillerIconShapes.Box;
-            return (parts.Aggregate((a, b) => a.Union(b)).Inflate(KillerFamily.Controls.KillerIconShapes.Outline) * unit).TransformToAABB(icon.TransformToVisual(Window)!.Value);
+            // Its shapes are fitted to the screen's pixels, which they are measured in.
+            string name = (string)typeof(KillerIcon).GetField("_name", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.GetValue(icon)!;
+            var fitted = KillerFamily.Controls.KillerIconFit.For(name, (int)Math.Round(icon.Bounds.Width * Window.RenderScaling));
+            var parts = new[] { fitted.Shape.Body, fitted.Shape.Over }.Where(path => path.Length > 0).Select(path => Avalonia.Media.StreamGeometry.Parse("F1 " + path).Bounds);
+            return (parts.Aggregate((a, b) => a.Union(b)).Inflate(fitted.Outline) * (1 / Window.RenderScaling)).TransformToAABB(icon.TransformToVisual(Window)!.Value);
         }
 
         internal Point Middle(Control control) => control.TranslatePoint(new(control.Bounds.Width / 2, control.Bounds.Height / 2), Window)!.Value;

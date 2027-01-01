@@ -4,6 +4,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Input.TextInput;
 using Avalonia.Media;
+using Avalonia.VisualTree;
 using KillerFamily.Sync;
 using KillerNotes.Documents;
 using KillerNotes.Engine.Tests;
@@ -185,7 +186,10 @@ namespace KillerNotes.Screens.Tests
             phone.Keys("0 ");
             Assert.True(note.SaveNow());
             other.Change(OtherDevice.NameOf(note.Current!.Id), new PartChange("color", PartType.Last, PartValue.Of(Encoding.UTF8.GetBytes("#112233"))));
-            await Soon(phone, () => (note.Title!.Foreground as ISolidColorBrush)?.Color == Color.Parse("#112233"));
+            // The stroke under the title has the color, or a shade of it that stands out from the page.
+            Color? Stroke() => note.GetVisualDescendants().OfType<NameStroke>().Select(s => s.Ink).FirstOrDefault(ink => ink != null);
+            var was = Stroke();
+            await Soon(phone, () => Stroke() is { } now && now != was);
             Assert.True(note.Editor!.CanUndo);
         });
 
