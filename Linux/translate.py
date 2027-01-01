@@ -21,11 +21,10 @@ w.follow_named()
 # The kit's own .axaml.txt files supply BareScrollViewer, ShadowScrollViewer and TooltipTextConverter.
 CONTROLS={'AccentDot','AnnotationBarButton','AnnotationBarSeparator','BareButton','BrandSansFont','Card','CardCaptionWidth','CardLabel','CardMenu','CardQuickButton',
  'CardSegment','CardSlot','CardSwatch','CardToggle','ChromeButton','ChromeCloseButton','DangerCloseButton','DangerRed','DarkPasswordBox','DarkTextBox',
- 'DetailsTemplate','DialogCard','DialogPickerTextBox','FlyoutCard','FolderTreeItem','FolderTreeView','FlyoutGrain','GrainTileBrush','GrungeCalendarNavButton','IconTemplate','IsGlyphContent','IsLastChild',
+ 'DetailsTemplate','DialogCard','DialogPickerTextBox','FlyoutCard','FolderTreeItem','FolderTreeView','FlyoutGrain','GrainTileBrush','GrungeCalendarNavButton','IconTemplate','IsGlyphContent','IsLastChild','LanguageRow',
  'MenuIcon','MenuRowButton','OutlineButton','OutlineInkVisibility','OutlineRestBrush','OverlayCloseButton','PanelIconGrid','PanelListCols',
  'PanelMenuItem','PanelStack','PickerColBtn','PickerMeta','PickerName','PickerPlaceRow','PickerRow','PickerRowContent','PickerViewBtn',
- 'PrimaryButton','RailButton','RailButtonSize','RailGlyphSize','RailTextGlyphSize','SmallGlyphButton','RowTemplate','ScrollBottomCue','ScrollBottomCueBrush','ScrollCueBase','ScrollEdgeVisibility','ScrollLeftCue',
- 'ScrollLeftCueBrush','ScrollRightCue','ScrollTopCue','SidebarResizeGrip','SurfaceButton','SurfaceToggle','TabCloseButton','TextInputContextMenu','ThemeCheck','ThemeRadio','ThemeSwatch',
+ 'PrimaryButton','RailButton','RailButtonSize','RailGlyphSize','RailTextGlyphSize','SmallGlyphButton','RowTemplate','SidebarResizeGrip','SurfaceButton','SurfaceToggle','TabCloseButton','TextInputContextMenu','ThemeCheck','ThemeRadio','ThemeSwatch',
  'ThinSlider','TitleNameButton','TitleSideButton','ToolbarButton','TreeExpander','ViewToggleBtn','WarningAmber','WordmarkAccentFont','WordmarkFont',
  'TextBox','PasswordBox','ComboBox','ComboBoxItem','CheckBox','RadioButton','DarkComboItem','DarkComboBox'}
 w.run('Controls.xaml (used part)',lambda:w.dictionary('Controls/Controls.xaml',CONTROLS))

@@ -56,7 +56,7 @@ namespace KillerNotes.Screens
             [new ImmutableGradientStop(0, Color.Parse(KillerIconShapes.OutlineFrom)), new ImmutableGradientStop(1, Color.Parse(KillerIconShapes.OutlineTo))],
             startPoint: At(KillerIconShapes.GradientFrom), endPoint: At(KillerIconShapes.GradientTo)), 2 * KillerIconShapes.Outline, lineJoin: PenLineJoin.Round);
 
-        private static RelativePoint At(double both) => new(both, both, RelativeUnit.Absolute);
+        private static RelativePoint At(double down) => new(0, down, RelativeUnit.Absolute);   // the outline fades straight down
         private static ImmutableSolidColorBrush Solid(string color) => new(Color.Parse(color));
 
         // Read once, and then the same for every place that shows it.

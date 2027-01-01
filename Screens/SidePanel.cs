@@ -165,7 +165,7 @@ namespace KillerNotes.Screens
             }
             ShowCalculator();
             // The room above it keeps the uppermost icon as far from the arrow as from the next one, also where the rail scrolls.
-            Put(new Scroller(rail) { Fades = true, VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, UnderArrow, 0, 0) }, 1, 1, 4);
+            Put(new Scroller(rail) {VerticalAlignment = VerticalAlignment.Bottom, Margin = new(0, UnderArrow, 0, 0) }, 1, 1, 4);
             // These touch each other or an edge, and nothing of them reaches past it.
             foreach (var edge in new Control[] { close, filter, _sign, rail }) Cut.SetInset(edge, new(3));
             Cut.SetInset(about, new(4));

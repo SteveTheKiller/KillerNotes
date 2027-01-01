@@ -68,12 +68,11 @@ namespace KillerNotes.Shell
         /// screen reader work), without touching the kit's file.</summary>
         private void NameLanguageRows()
         {
-            if (LangMenu.Items.Count == 0 || LangMenu.Items[0] is not MenuItem { Header: StackPanel columns } panel) return;
+            if (LangMenu.Items.Count == 0 || LangMenu.Items[0] is not MenuItem { Header: LanguageColumns columns } panel) return;
             panel.SetResourceReference(AutomationProperties.NameProperty, "Str_TT_Language");
-            foreach (var column in columns.Children.OfType<StackPanel>())
-                foreach (var row in column.Children.OfType<RadioButton>())
-                    if (row.Content is Grid grid && grid.Children.OfType<TextBlock>().FirstOrDefault() is { } name)
-                        AutomationProperties.SetName(row, name.Text);
+            foreach (var row in columns.Children.OfType<RadioButton>())
+                if (row.Content is Grid grid && grid.Children.OfType<TextBlock>().FirstOrDefault() is { } name)
+                    AutomationProperties.SetName(row, name.Text);
         }
 
         /// <summary>After a language change: the code-built strings, and on a switch across reading

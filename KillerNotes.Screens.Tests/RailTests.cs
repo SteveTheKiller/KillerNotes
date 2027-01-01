@@ -170,9 +170,7 @@ namespace KillerNotes.Screens.Tests
             Assert.Equal((false, fades), Faded(rail));
             rail.ScrollToEnd();
             phone.Settle();
-            Assert.Equal((fades, false), Faded(rail));
-            Assert.Equal((0, 0), (rail.ShadowAbove, rail.ShadowBelow));
-        }, 640, 312, theme: theme);
+            Assert.Equal((fades, false), Faded(rail));        }, 640, 312, theme: theme);
 
         [Fact]
         public Task ARailThatFitsHasNoFade() => Run(phone => Assert.Equal((false, false), Faded(Find(phone, Gear(phone)).FindAncestorOfType<Scroller>()!)), Short, Long);

@@ -790,6 +790,7 @@ namespace KillerNotes.Services
             SetIfAbsent("PerformancePageFrameDarkThickness", new Thickness(0));
             SetIfAbsent("PerformancePageFrameLightThickness", new Thickness(0));
             SetIfAbsent("OverlayCardBorderThickness", new Thickness(1));
+            SetIfAbsent("OutsideDayTextBrush", combined["DimTextBrush"]);
             SetIfAbsent("CheckBoxCheckedBackgroundBrush", combined["PrimaryBrush"]);
             SetIfAbsent("CheckBoxBorderBrush", combined["InputBorderBrush"]);
             SetIfAbsent("CheckBoxCheckedBorderBrush", combined["PrimaryBrush"]);
@@ -1047,7 +1048,7 @@ namespace KillerNotes.Services
             // Solid themes are unaffected - TextFieldBrush is BackgroundBrush there, the exact
             // value this key already had. 98SE states its own #ffffff and is untouched.
             Mirror("ComboFieldBrush", "TextFieldBrush");
-            // DarkComboBox, the other drop-down, is a pane-colored one. Light states its field color for it.
+            // DarkComboBox, the other drop-down. On cut paper both get the text field's color (CutButtons.Boxes).
             Mirror("DropDownFieldBrush", "PaneBrush");
 
             // A SOLID stand-in for the window background, for anything small that needs to read
@@ -1583,9 +1584,9 @@ namespace KillerNotes.Services
             if (combined.Contains("UseDialogCaption") && combined["UseDialogCaption"] is bool flatCheck && flatCheck)
                 combined["CheckBoxCheckBrush"] = combined["PrimaryBrush"];
 
-            // Selected DataGrid CELL text - see DarkDataGridCell: the PrimaryBrush its selected
-            // trigger always set, so nothing changes off 98SE, which states white. HERE, after
-            // the accent overlay, for the same reason as TabActiveRingBrush above.
+            // Selected DataGrid CELL text - see DarkDataGridCell. 98SE states white, and the cut themes
+            // take SelectionFg over it below (CutButtons.TableHeads). HERE, after the accent overlay,
+            // for the same reason as TabActiveRingBrush above.
             if (!combined.Contains("GridSelectedTextBrush"))
                 combined["GridSelectedTextBrush"] = combined["PrimaryBrush"];
 

@@ -12,11 +12,13 @@ namespace KillerNotes.Screens
         internal static readonly StyledProperty<IBrush?> FillProperty = AvaloniaProperty.Register<RaisedEdges, IBrush?>("Fill");
         static RaisedEdges() => AffectsRender<RaisedEdges>(FillProperty);
         internal RaisedEdges() => IsHitTestVisible = false;
+        /// <summary>A pane or a card, whose long edges have a softer light than a button's.</summary>
+        internal bool IsPane { get; init; }
 
         public override void Render(DrawingContext context)
         {
             double w = Bounds.Width, h = Bounds.Height;
-            if (w > 2 && h > 2) Cut.DrawEdges(context, this, [new(0, 0), new(w, 0), new(w, h), new(0, h)], GetValue(FillProperty));
+            if (w > 2 && h > 2) Cut.DrawEdges(context, this, [new(0, 0), new(w, 0), new(w, h), new(0, h)], GetValue(FillProperty), IsPane);
         }
     }
 
@@ -138,12 +140,13 @@ namespace KillerNotes.Screens
             : [.. Corners(Place, box.Width, box.Height).Select(corner => corner + box.Position)];
 
         /// <summary>The edges of a raised piece with this fill (CutShape.Edges), one unit wide.</summary>
-        internal static void DrawEdges(DrawingContext context, Control on, Point[] corners, IBrush? fill)
+        internal static void DrawEdges(DrawingContext context, Control on, Point[] corners, IBrush? fill, bool pane = false)
         {
             Color[] colors = fill switch { ISolidColorBrush flat => [flat.Color], IGradientBrush { GradientStops: { Count: > 0 } stops } => [stops[0].Color, stops[^1].Color], _ => [] };
             if (colors.Length == 0) return;
             double shine = colors.Average(Palette.Luminance);
-            var (light, dark) = CutShape.Strength(116 * Math.Cbrt(Math.Max(shine, 0.01)) - 16);
+            double lightness = 116 * Math.Cbrt(Math.Max(shine, 0.01)) - 16;
+            var (light, dark) = pane ? CutShape.PaneStrength(lightness) : CutShape.Strength(lightness);
             var bands = CutShape.Edges([.. corners.Select(p => (p.X, p.Y))], 1, mirrored: on.FlowDirection == FlowDirection.RightToLeft);
             context.DrawGeometry(new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.White, light), null, new PolylineGeometry(bands.Light.Select(p => new Point(p.X, p.Y)), true));
             context.DrawGeometry(new Avalonia.Media.Immutable.ImmutableSolidColorBrush(Colors.Black, dark), null, new PolylineGeometry(bands.Dark.Select(p => new Point(p.X, p.Y)), true));

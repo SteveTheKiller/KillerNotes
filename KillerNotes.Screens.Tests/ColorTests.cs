@@ -127,12 +127,12 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
-        // ---- The shadow where something scrolls ----
+        // ---- The fade where something scrolls ----
 
         [Theory]
         [InlineData("Dark", 1)]
         [InlineData("98SE", 0)]
-        public async Task WhatGoesOnHasAShadowWhereItDoes(string theme, double full)
+        public async Task WhatGoesOnFadesWhereItDoes(string theme, double full)
         {
             Start(theme);
             await Phone.Run(Folder, phone =>
@@ -142,15 +142,15 @@ namespace KillerNotes.Screens.Tests
                     show();
                     phone.Settle();
                     var scroll = phone.App.Front!.GetVisualDescendants().OfType<Scroller>().First();
-                    Assert.Equal((0, full), (scroll.ShadowAbove, scroll.ShadowBelow));
+                    Assert.Equal((0, full), (scroll.FadeAbove, scroll.FadeBelow));
                     phone.Picture($"66-{theme}-{name}");
                     scroll.Offset = new(0, (scroll.Extent.Height - scroll.Viewport.Height) / 2);
                     phone.Settle();
-                    Assert.Equal((full, full), (scroll.ShadowAbove, scroll.ShadowBelow));
+                    Assert.Equal((full, full), (scroll.FadeAbove, scroll.FadeBelow));
                     phone.Picture($"66-{theme}-{name}-middle");
                     scroll.ScrollToEnd();
                     phone.Settle();
-                    Assert.Equal((full, 0), (scroll.ShadowAbove, scroll.ShadowBelow));
+                    Assert.Equal((full, 0), (scroll.FadeAbove, scroll.FadeBelow));
                     phone.App.Back();
                     phone.Settle();
                 }
@@ -378,9 +378,9 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
-        // The accents share the height there is, so nothing is behind the edge and there is no shadow.
+        // The accents share the height there is, so nothing is behind the edge and nothing fades.
         [Fact]
-        public async Task TheAccentsThatAllFitHaveNoShadow()
+        public async Task TheAccentsThatAllFitDoNotFade()
         {
             Start();
             await Phone.Run(Folder, phone =>
@@ -388,7 +388,7 @@ namespace KillerNotes.Screens.Tests
                 Dialogs.Theme(phone.App);
                 phone.Settle();
                 var accents = phone.Find("Magenta").FindAncestorOfType<Scroller>()!;
-                Assert.Equal((0d, 0d), (accents.ShadowAbove, accents.ShadowBelow));
+                Assert.Equal((0d, 0d), (accents.FadeAbove, accents.FadeBelow));
             }, Width, Height);
         }
 
@@ -406,7 +406,7 @@ namespace KillerNotes.Screens.Tests
                 {
                     phone.Settle();
                     phone.Picture($"74-{theme}-{name}");
-                    var card = under.GetVisualDescendants().OfType<Surface>().First(g => under == phone.App.Note ? g is SelectionBar : g.BorderBrush == phone.App.Kit.P["MenuBorderBrush"]);
+                    var card = under.GetVisualDescendants().OfType<Surface>().First(g => under == phone.App.Note ? g is SelectionBar : g.BorderBrush == phone.App.Kit.P[has ? "MenuBackgroundBrush" : "MenuBorderBrush"]);
                     Assert.Equal(has, card.BoxShadow.Count > 0);
                 }
                 _ = Dialogs.Ask(phone.App, "Delete \"Rack\"?", null, "trash", phone.App.Kit.W["Btn_Delete"]);
@@ -423,7 +423,7 @@ namespace KillerNotes.Screens.Tests
         }
 
         [Fact]
-        public async Task ALongNoteAndItsListHaveTheShadowToo()
+        public async Task ALongNoteAndItsListFadeToo()
         {
             long id = Add("Long", Notes.From(string.Concat(Enumerable.Range(1, 60).Select(i => $"<P>line {i}</P>"))));
             for (int i = 0; i < 30; i++) Add("Note " + i, Notes.From("<P>x</P>"));
@@ -432,11 +432,11 @@ namespace KillerNotes.Screens.Tests
             {
                 phone.Settle();
                 // The other one is the second half of the side by side view, hidden here.
-                Assert.Equal(1, phone.App.Note.GetVisualDescendants().OfType<Scroller>().Single(s => s.IsEffectivelyVisible).ShadowBelow);
+                Assert.Equal(1, phone.App.Note.GetVisualDescendants().OfType<Scroller>().Single(s => s.IsEffectivelyVisible).FadeBelow);
                 phone.Picture("66-note");
                 phone.App.OpenPanel();
                 phone.Settle();
-                Assert.Contains(phone.App.Side.GetVisualDescendants().OfType<Scroller>(), s => s.ShadowBelow == 1);
+                Assert.Contains(phone.App.Side.GetVisualDescendants().OfType<Scroller>(), s => s.FadeBelow == 1);
                 phone.Picture("66-list");
             }, Width, Height);
         }

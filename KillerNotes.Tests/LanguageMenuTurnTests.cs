@@ -80,8 +80,7 @@ namespace KillerNotes.Tests
         private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, IntPtr extra);
 
         private static RadioButton Row(ContextMenu menu, Locale locale)
-            => ((StackPanel)((MenuItem)menu.Items[0]).Header).Children.OfType<StackPanel>()
-                .SelectMany(p => p.Children.OfType<RadioButton>()).Single(r => (Locale)r.Tag == locale);
+            => ((Panel)((MenuItem)menu.Items[0]).Header).Children.OfType<RadioButton>().Single(r => (Locale)r.Tag == locale);
 
         private static IEnumerable<DependencyObject> Descendants(DependencyObject root)
         {

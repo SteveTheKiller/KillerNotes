@@ -8,8 +8,8 @@ using KillerNotes.Shell;
 namespace KillerNotes.Controls
 {
     /// <summary>
-    /// The family language picker (Killendar's): every language in two columns, native name on the
-    /// left and locale code on the right, as radio rows in the button's own ContextMenu. Rebuilt on
+    /// The family language picker (Killendar's): every language in up to three columns, flag and native name on the
+    /// left and locale code on the right, as radio rows (LanguageRow) in the button's own ContextMenu. Rebuilt on
     /// each open so the current locale is the checked row. A pick leaves it open; a pick across reading
     /// directions turns it and moves it to the rail's new side (2026-12-08).
     /// </summary>
@@ -85,48 +85,10 @@ namespace KillerNotes.Controls
             _menu.Padding = new Thickness(0);   // the columns' margin is the whole 8px edge, as in the theme menu
             var current = LocaleManager.Current;
 
-            // Two columns, so the last row stays on screen in a short window. The left column fills
-            // first, which keeps reading order and English at the top.
-            // Each hover row sits 8px from the card's outer edge (family rule): the 1px border, then 15 left
-            // less the row's -8, 7 top and bottom, and 5 right plus the row's own 2.
-            var columns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(15, 7, 5, 7) };
-            // 226 = the old 200 plus the 18px flag and its 8px gap, so long names keep their room.
-            var left = new StackPanel { Width = 226 };
-            var right = new StackPanel { Width = 226 };
-            var divider = new Border
-            {
-                Width = 1,
-                // 8px from the line to the hover box on both sides: the right column's rows reach 8px back past their column.
-                Margin = new Thickness(6, 8, 16, 8),
-                Opacity = 0.18,
-                IsHitTestVisible = false,
-                OpacityMask = new LinearGradientBrush
-                {
-                    StartPoint = KillerNotes.Services.GradientPoint.At(0, 0), EndPoint = KillerNotes.Services.GradientPoint.At(0, 1),
-                    GradientStops =
-                    {
-                        new GradientStop(Colors.Transparent, 0),
-                        new GradientStop(Colors.Black, 0.15),
-                        new GradientStop(Colors.Black, 0.85),
-                        new GradientStop(Colors.Transparent, 1),
-                    },
-                },
-            };
-            divider.SetResourceReference(Border.BackgroundProperty, "TextBrush");
-            columns.Children.Add(left);
-            columns.Children.Add(divider);
-            columns.Children.Add(right);
-            // The rows take the language lists' spacing (any other two-column language list in the app uses
-            // RowMargin and RowPadding too) in place of the flyout rows' (on 98SE those are packed menu rows).
-            // Horizontal padding stays the radio row's.
-            var radioPad = (Thickness)Application.Current.FindResource("ThemeRadioPadding");
-            columns.Resources["ThemeRadioMargin"] = RowMargin;
-            columns.Resources["ThemeRadioPadding"] = RowPadding(radioPad.Left, radioPad.Right);
-
+            // As many columns as the window has room for, each read from its top down (LanguageColumns.cs).
+            var columns = new LanguageColumns();
             // Only the languages this app builds in, so no row leaves it on English (ShippedLanguages.cs).
             var shipped = Array.FindAll(Languages, l => ShippedLanguages.Ships(LocaleManager.FileFor(l.Loc)));
-            int half = (shipped.Length + 1) / 2;
-            int index = 0;
             foreach (var (loc, name, code) in shipped)
             {
                 var grid = new Grid();
@@ -147,7 +109,6 @@ namespace KillerNotes.Controls
                     VerticalAlignment = VerticalAlignment.Center,
                     HorizontalAlignment = HorizontalAlignment.Right,
                 };
-                codeBlock.SetResourceReference(TextBlock.ForegroundProperty, "MutedTextBrush");
                 Grid.SetColumn(codeBlock, 2);
                 grid.Children.Add(flag);
                 grid.Children.Add(nameBlock);
@@ -158,16 +119,17 @@ namespace KillerNotes.Controls
                     Content = grid,
                     Tag = loc,
                     GroupName = "LangGroup",
-                    Style = (Style)Application.Current.FindResource("ThemeRadio"),
-                    IsChecked = loc == current,
+                    Style = (Style)Application.Current.FindResource("LanguageRow"),
                 };
+                // The code is quieter than the name, except on the picked row's own color.
+                void Code(object? sender, RoutedEventArgs? e) => codeBlock.SetResourceReference(TextBlock.ForegroundProperty, item.IsChecked == true ? "LanguagePickedCodeBrush" : "MutedTextBrush");
+                item.Checked += Code;
+                item.Unchecked += Code;
+                item.IsChecked = loc == current;
+                Code(null, null);
                 item.Checked += LocaleItem_Checked;
-                (index++ < half ? left : right).Children.Add(item);
+                columns.Children.Add(item);
             }
-            // The rows' 8px gap is for between rows; under the last one it would double the bottom edge.
-            foreach (var column in new[] { left, right })
-                if (column.Children.Count > 0 && column.Children[^1] is FrameworkElement last)
-                    last.Margin = new Thickness(last.Margin.Left, last.Margin.Top, last.Margin.Right, 0);
 
             // A raw panel added to a ContextMenu is wrapped in the normal MenuItem template, which
             // reserves an icon gutter and row padding around the WHOLE picker. PanelMenuItem is the

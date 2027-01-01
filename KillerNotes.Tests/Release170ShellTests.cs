@@ -116,12 +116,10 @@ namespace KillerNotes.Tests
             {
                 ((Button)window.FindName("LangButton")).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 var menu = (ContextMenu)window.FindName("LangMenu");
-                var columns = (StackPanel)((MenuItem)menu.Items[0]).Header;
-                columns.Children.OfType<StackPanel>().SelectMany(p => p.Children.OfType<RadioButton>())
-                    .Single(r => (Locale)r.Tag == Locale.De).IsChecked = true;
+                var columns = (Panel)((MenuItem)menu.Items[0]).Header;
+                columns.Children.OfType<RadioButton>().Single(r => (Locale)r.Tag == Locale.De).IsChecked = true;
                 Assert.True(menu.IsOpen, "The language menu stays open after a pick (KillerUI d97a6a4).");
-                var english = columns.Children.OfType<StackPanel>().SelectMany(p => p.Children.OfType<RadioButton>())
-                    .Single(r => (Locale)r.Tag == Locale.EnUS);
+                var english = columns.Children.OfType<RadioButton>().Single(r => (Locale)r.Tag == Locale.EnUS);
                 Assert.Equal("English", AutomationProperties.GetName(english));
                 var sort = (Button)window.FindName("SortBtn");
                 Assert.Equal((string)window.FindResource("Str_St_SortNewest"), AutomationProperties.GetName(sort));

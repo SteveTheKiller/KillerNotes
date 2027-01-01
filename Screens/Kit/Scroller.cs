@@ -2,22 +2,21 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
 using Avalonia.Controls.Primitives;
-using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Immutable;
 using Avalonia.VisualTree;
 
 namespace KillerNotes.Screens
 {
-    /// <summary>Something that scrolls, with a shadow at an edge for as long as there is more behind it, as in
-    /// the Windows app (ScrollTopCue and ScrollBottomCue in Controls/Controls.xaml). It comes in with the first
-    /// pixels and never pops. 98SE has none.</summary>
+    /// <summary>Something that scrolls and fades out at an edge for as long as there is more behind it, as in the desktop apps
+    /// (Controls/ScrollFade.cs). The fade comes in with the first pixels and never pops. 98SE has none.</summary>
     internal sealed class Scroller : ScrollViewer
     {
-        private readonly Border _top, _bottom;
+        /// <summary>How far in from an edge the content is less than whole.</summary>
+        internal const double Reach = 16;
 
         /// <param name="inside">What scrolls. It can be given later, as Content.</param>
-        /// <param name="over">How far it reaches over the space around it, so that the shadow is at the edge of
+        /// <param name="over">How far it reaches over the space around it, so that the fade is at the edge of
         /// the card and not inside it. What scrolls stays where it was.</param>
         internal Scroller(Control? inside = null, Thickness over = default)
         {
@@ -25,8 +24,6 @@ namespace KillerNotes.Screens
             Margin = new(-over.Left, -over.Top, -over.Right, -over.Bottom);
             Room = over.Top + over.Bottom;
             Content = over == default ? inside : new Border { Padding = over, Child = inside };
-            _top = Shadow(24, VerticalAlignment.Top, (0x80, 0), (0x38, 0.35), (0, 1));
-            _bottom = Shadow(28, VerticalAlignment.Bottom, (0, 0), (0x38, 0.65), (0x80, 1));
         }
 
         protected override Type StyleKeyOverride => typeof(ScrollViewer);
@@ -34,49 +31,42 @@ namespace KillerNotes.Screens
         /// <summary>The height inside of it that is empty.</summary>
         internal double Room { get; }
 
-        /// <summary>What scrolls fades out at an edge with more behind it, and there is no shadow: for an icon rail, as in
-        /// the Windows app's sidebars (28 deep).</summary>
-        internal bool Fades { get; init; }
+        /// <summary>How far the fade at the top has come in, from 0 to 1.</summary>
+        internal double FadeAbove { get; private set; }
 
-        internal double ShadowAbove => _top.Opacity;
-        internal double ShadowBelow => _bottom.Opacity;
-
-        private static Border Shadow(double height, VerticalAlignment at, params (byte Strength, double Offset)[] stops) => new()
-        {
-            Height = height, VerticalAlignment = at, IsHitTestVisible = false, Opacity = 0, ZIndex = 99,
-            Background = new ImmutableLinearGradientBrush([.. stops.Select(s => new ImmutableGradientStop(s.Offset, Color.FromArgb(s.Strength, 0, 0, 0)))],
-                startPoint: new(0, 0, RelativeUnit.Relative), endPoint: new(0, 1, RelativeUnit.Relative)),
-        };
-
-        protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-        {
-            base.OnApplyTemplate(e);
-            if (e.NameScope.Find<ScrollContentPresenter>("PART_ContentPresenter")?.Parent is not Panel around) return;
-            foreach (var shadow in new[] { _top, _bottom })
-            {
-                (shadow.Parent as Panel)?.Children.Remove(shadow);
-                around.Children.Add(shadow);
-            }
-        }
+        /// <summary>How far the fade at the bottom has come in, from 0 to 1.</summary>
+        internal double FadeBelow { get; private set; }
 
         protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
         {
             base.OnPropertyChanged(change);
-            if (_bottom == null || change.Property != OffsetProperty && change.Property != ExtentProperty && change.Property != ViewportProperty) return;
-            bool none = this.FindAncestorOfType<AppView>()?.Kit.P.Theme == "98SE";
-            double At(double more, Border shadow) => none ? 0 : Math.Clamp(more / shadow.Height, 0, 1);
-            double above = At(Offset.Y, _top), below = At(Extent.Height - Viewport.Height - Offset.Y, _bottom);
-            if (Fades) OpacityMask = Mask(above, below, Viewport.Height);
-            else (_top.Opacity, _bottom.Opacity) = (above, below);
+            if (change.Property == ContentProperty)
+            {
+                (change.OldValue as Control)?.RemoveHandler(RequestBringIntoViewEvent, KeepClear);
+                (change.NewValue as Control)?.AddHandler(RequestBringIntoViewEvent, KeepClear);
+            }
+            if (change.Property != OffsetProperty && change.Property != ExtentProperty && change.Property != ViewportProperty) return;
+            bool none = IsClassic;
+            double At(double more) => none || more <= 0.5 ? 0 : Math.Min(1, more / Reach);
+            (FadeAbove, FadeBelow) = (At(Offset.Y), At(Extent.Height - Viewport.Height - Offset.Y));
+            OpacityMask = Mask(FadeAbove, FadeBelow, Viewport.Height);
+        }
+
+        private bool IsClassic => this.FindAncestorOfType<AppView>()?.Kit.P.Theme == "98SE";
+
+        // The text cursor asks to be seen. It gets that much more room, so that it never stands under a fade.
+        private void KeepClear(object? sender, RequestBringIntoViewEventArgs e)
+        {
+            if (e.TargetObject is TextPresenter && !IsClassic && e.TargetRect.Height + 2 * Reach < Viewport.Height) e.TargetRect = e.TargetRect.Inflate(new Thickness(0, Reach));
         }
 
         private static ImmutableLinearGradientBrush? Mask(double above, double below, double height)
         {
-            if (height <= 0 || above < 0.01 && below < 0.01) return null;
+            if (height <= 0 || above <= 0 && below <= 0) return null;
             static Color Left(double gone) => Color.FromArgb((byte)Math.Round(255 * (1 - gone)), 0, 0, 0);
-            double edge = Math.Min(0.45, 28 / height);
+            double edge = Math.Min(0.45, Reach / height);
             return new([new(0, Left(above)), new(edge, Colors.Black), new(1 - edge, Colors.Black), new(1, Left(below))],
-                startPoint: new(0, 0, RelativeUnit.Relative), endPoint: new(0, 1, RelativeUnit.Relative));
+                startPoint: new(0, 0, RelativeUnit.Absolute), endPoint: new(0, height, RelativeUnit.Absolute));
         }
     }
 }

@@ -60,7 +60,7 @@
     <!-- WPF's menu offsets under the app scale. Avalonia opens a menu at the pointer by itself. -->
     <WindowsOnly Include="..\Shell\MenuPlacement.cs" />
     <!-- The kit carries its own Linux version of these. -->
-    <WindowsOnly Include="..\Controls\AppIcon.cs;..\Controls\ThemeMotif.cs;..\Controls\TrashPolkaMotif.cs;..\Controls\TrashPolkaRaster.cs;..\Controls\AccessibilityAudit.cs" />
+    <WindowsOnly Include="..\Controls\AppIcon.cs;..\Controls\ThemeMotif.cs;..\Controls\TrashPolkaMotif.cs;..\Controls\TrashPolkaRaster.cs;..\Controls\ScrollFade.cs;..\Controls\AccessibilityAudit.cs" />
     <!-- Reads WPF's compiled resource table; translate.py writes the Linux list into gen. -->
     <WindowsOnly Include="..\Services\ShippedLanguages.cs" />
     <WindowsOnly Include="..\Services\TrustedUpdate.cs;..\Services\SelfUpdate.cs;..\Services\FinishUpdate.cs;..\Services\UpdateHandoff.cs;..\Services\UpdateComputer.cs;..\Services\UpdateStatus.cs;..\Services\DesktopLaunch.cs" />

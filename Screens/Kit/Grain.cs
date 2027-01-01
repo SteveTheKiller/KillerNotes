@@ -67,6 +67,16 @@ namespace KillerNotes.Screens
     internal class Surface : Border
     {
         private Grain? _grain;
+        private RaisedEdges? _edges;
+
+        /// <summary>Gives it a pane's raised edges in place of its line, which is 1 thick. The fill is the color they are lighter and darker than.</summary>
+        internal void Raise(M.IBrush fill)
+        {
+            BorderBrush = fill;
+            if (_edges != null) VisualChildren.Remove(_edges);
+            VisualChildren.Add(_edges = new RaisedEdges { IsPane = true });
+            _edges.SetValue(RaisedEdges.FillProperty, fill);
+        }
 
         /// <summary>Comes after the edge and the corners are set.</summary>
         internal void Cover(Palette palette)
@@ -78,12 +88,14 @@ namespace KillerNotes.Screens
         protected override A.Size MeasureOverride(A.Size available)
         {
             _grain?.Measure(available);
+            _edges?.Measure(available);
             return base.MeasureOverride(available);
         }
 
         protected override A.Size ArrangeOverride(A.Size size)
         {
             _grain?.Arrange(new A.Rect(size).Deflate(BorderThickness));
+            _edges?.Arrange(new A.Rect(size));
             return base.ArrangeOverride(size);
         }
     }

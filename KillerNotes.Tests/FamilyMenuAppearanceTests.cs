@@ -99,14 +99,12 @@ namespace KillerNotes.Tests
             }
         });
 
-        // Measured from rendered pixels in three themes: every ring's ink centers on its label's first
-        // capital within half a pixel, the divider has the same gap to the hover box on each side, and
-        // the hover rows sit 8px from every card edge. Set LANG_MENU_SHOTS to a folder to keep the renders.
+        // Measured from rendered pixels in 98SE, the one theme whose rows still have rings: every ring's ink centers
+        // on its label's first capital within half a pixel, and the hover rows sit 8px from every card edge. Set
+        // LANG_MENU_SHOTS to a folder to keep the renders.
         [Theory]
-        [InlineData(Theme.TrashPolka)]
-        [InlineData(Theme.Dark)]
         [InlineData(Theme.SE98)]
-        public void LanguageMenuRingsDividerAndEdgesMeasureRightInPixels(Theme theme) => CardColorBehaviorTests.WithShell((window, shellHost) =>
+        public void LanguageMenuRingsAndEdgesMeasureRightInPixels(Theme theme) => CardColorBehaviorTests.WithShell((window, shellHost) =>
         {
             var app = Application.Current;
             app.Resources.MergedDictionaries[0] = ThemeHarness.Create(theme, Accent.Red);
@@ -167,31 +165,11 @@ namespace KillerNotes.Tests
                 }
                 Assert.True(rows > 0 && worst <= 0.5, $"Rings sit {worst:0.#}px off their capitals over {rows} rows.");
 
-                var divider = VisualDescendants(menu).OfType<Border>().First(b => b.Width == 1 && b.ActualHeight > 20);
-                divider.Background = new SolidColorBrush(Color.FromRgb(0, 255, 0)); divider.OpacityMask = null; divider.Opacity = 1;
-                menu.UpdateLayout();
-                int y = (int)(In(left[0], menu).Top + In(left[0], menu).Height / 2);
-                byte[] line = Pixels(Render(menu), out _);
-                var magenta = new SolidColorBrush(Color.FromRgb(255, 0, 255));
-                radios.ForEach(r => HoverBox(r).Background = magenta); menu.UpdateLayout();
-                var gaps = Render(menu);
-                if (shots != null) SavePng(gaps, System.IO.Path.Combine(shots, $"notes-{theme}-gaps.png"));
-                byte[] boxes = Pixels(gaps, out _);
-                bool Green(byte[] p, int x) { int i = (y * width + x) * 4; return p[i + 1] > 200 && p[i + 2] < 80 && p[i] < 80; }
-                bool Magenta(byte[] p, int x) { int i = (y * width + x) * 4; return p[i + 2] > 200 && p[i] > 200 && p[i + 1] < 80; }
-                int lineLeft = Enumerable.Range(0, width).First(x => Green(line, x));
-                int lineRight = Enumerable.Range(0, width).Last(x => Green(line, x));
-                int leftEnd = Enumerable.Range(0, lineLeft).Last(x => Magenta(boxes, x));
-                int rightStart = Enumerable.Range(lineRight + 1, width - lineRight - 1).First(x => Magenta(boxes, x));
-                int gapLeft = lineLeft - leftEnd - 1, gapRight = rightStart - lineRight - 1;
-                // A row under the pointer is a piece of paper cut by hand, so its side leans up to a pixel.
-                Assert.True(Math.Abs(gapLeft - gapRight) <= 1 && Math.Min(gapLeft, gapRight) >= 6, $"Divider gaps are {gapLeft}px left and {gapRight}px right.");
-
                 var bounds = radios.Select(r => In(HoverBox(r), card)).ToList();
                 double l = bounds.Min(r => r.Left), t = bounds.Min(r => r.Top);
                 double rr = card.ActualWidth - bounds.Max(r => r.Right), b = card.ActualHeight - bounds.Max(r => r.Bottom);
                 double pixel = 1 / VisualTreeHelper.GetDpi(card).DpiScaleX;
-                string measured = $"{theme}: rings within {worst:0.#}px over {rows} rows, divider {gapLeft}/{gapRight}px, edges L{l:0.##} T{t:0.##} R{rr:0.##} B{b:0.##}";
+                string measured = $"{theme}: rings within {worst:0.#}px over {rows} rows, edges L{l:0.##} T{t:0.##} R{rr:0.##} B{b:0.##}";
                 foreach (double gap in new[] { l, t, rr, b })
                     Assert.True(Math.Abs(gap - 8) <= pixel + 0.01, measured);
                 if (shots != null) System.IO.File.AppendAllText(System.IO.Path.Combine(shots, "notes-measured.txt"), measured + Environment.NewLine);
