@@ -187,6 +187,27 @@ namespace KillerNotes.Linux.Window.Tests
             finally { note.Title = was; }
         });
 
+        // Exposure rings the open tab's name instead of filling the tab, so the name lies on the tab itself.
+        [Fact]
+        public Task InExposureTheOpenTabsNameIsInItsOwnColorInThePencilsRing() => RealWindow.Run(real =>
+        {
+            var previous = ThemeManager.Current;
+            try
+            {
+                ThemeManager.Apply(Theme.Exposure);
+                var ground = ColorOf(Theme_("TitleGroundBrush") as IBrush);
+                foreach (string color in Colors)
+                {
+                    var tab = new Shell.NoteTab(1) { TitleColor = color };
+                    Assert.Equal(ColorOf(Theme_("PencilBrush") as IBrush), ColorOf(tab.StrokeBrush));
+                    var letters = ColorOf(tab.StrokeLetters);
+                    Assert.True(Contrast(letters, ground) >= 4.5, $"{letters} on {ground}");
+                    if (Contrast(Color.Parse(color), ground) >= 4.5) Assert.Equal(Color.Parse(color), letters);
+                }
+            }
+            finally { ThemeManager.Apply(previous); }
+        });
+
         // A group and the first note in it often have the same color.
         [Theory]
         [InlineData(0)]
