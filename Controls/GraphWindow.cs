@@ -1251,7 +1251,13 @@ namespace KillerNotes.Controls
         // Another theme can cut the notes or not, and changes the colors picked for them.
         private void ApplyNodeTheme()
         {
-            foreach (var n in _nodes) ApplyNodeOutline(n);
+            var accent = Res("AccentFillBrush", Color.FromRgb(0xB8, 0x29, 0xFF));
+            foreach (var n in _nodes)
+            {
+                if (ReferenceEquals(n.GroupBrush, n.Accent)) n.GroupBrush = accent;   // its group has no color
+                n.Accent = accent;
+                ApplyNodeOutline(n);
+            }
         }
 
         private void SetSelected(Node n, bool on)

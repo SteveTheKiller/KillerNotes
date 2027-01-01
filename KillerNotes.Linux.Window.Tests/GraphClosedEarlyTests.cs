@@ -132,4 +132,58 @@ namespace KillerNotes.Linux.Window.Tests
             Assert.All(settled.Zip(early), p => Assert.InRange(Math.Abs(p.First.X - p.Second.X) + Math.Abs(p.First.Y - p.Second.Y), 0, 2));
         });
     }
+
+    public sealed class GraphThemeTests
+    {
+        [Fact]
+        public Task ANoteWithoutAGroupTakesTheNewAccentWhileTheGraphIsOpen() => RealWindow.Run(async real =>
+        {
+            var before = ThemeManager.Current;
+            NoteStore.DeleteGraphLayout("");
+            NoteStore.SetLinks(NoteStore.Create("Loose one"), ["Loose two"]);
+            var graph = new GraphWindow(_ => { }, _ => { }, -1, "Graph");
+            try
+            {
+                ThemeManager.Apply(Theme.Dark);
+                graph.Show();
+                await Task.Delay(300);
+                var old = Accent(graph);
+                ThemeManager.Apply(Theme.Malaise);
+                real.Settle();
+                Assert.NotEqual(old, Accent(graph));
+                Assert.All(Dots(graph), dot => Assert.Equal(Accent(graph), dot));
+            }
+            finally
+            {
+                bool closed = false;
+                graph.Closed += (_, _) => closed = true;
+                graph.Close();
+                await real.Until(() => closed, "the graph to close");
+                ThemeManager.Apply(before);
+                real.Settle();
+            }
+        });
+
+        private const System.Reflection.BindingFlags Inside = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+
+        private static string Look(object? brush) => brush switch
+        {
+            Avalonia.Media.ISolidColorBrush flat => flat.Color.ToString(),
+            Avalonia.Media.IGradientBrush blend => string.Join(" ", blend.GradientStops.Select(s => s.Color)),
+            _ => brush?.ToString() ?? "",
+        };
+
+        private static string Accent(GraphWindow graph) => Look(graph.GetType().GetMethod("Res", Inside | System.Reflection.BindingFlags.Static)!
+            .Invoke(graph, ["AccentFillBrush", default(Avalonia.Media.Color)]));
+
+        // The notes that exist and have no group's color. One that is only named in a link has no fill.
+        private static List<string> Dots(GraphWindow graph)
+        {
+            var nodes = ((System.Collections.IEnumerable)graph.GetType().GetField("_nodes", Inside)!.GetValue(graph)!).Cast<object>()
+                .Where(n => string.IsNullOrEmpty((string?)n.GetType().GetField("GroupHex", Inside)!.GetValue(n))).ToList();
+            Assert.NotEmpty(nodes);
+            return [.. nodes.Where(n => !(bool)n.GetType().GetField("Ghost", Inside)!.GetValue(n)!)
+                .Select(n => Look(((Avalonia.Controls.Shapes.Shape)n.GetType().GetField("Dot", Inside)!.GetValue(n)!).Fill))];
+        }
+    }
 }
