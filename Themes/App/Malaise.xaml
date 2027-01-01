@@ -16,9 +16,6 @@
     <SolidColorBrush x:Key="KnCatHelp"   Color="#39ff14" po:Freeze="True"/>
     <SolidColorBrush x:Key="KnCatEdit"   Color="#ff901f" po:Freeze="True"/>
     <SolidColorBrush x:Key="ContentPaneBrush" Color="#303638" po:Freeze="True"/>
-    <!-- The notes list lets the chrome strip show through, as on every other theme. The family
-         Malaise paints KillerShell's list pane under the same name. -->
-    <SolidColorBrush x:Key="ListPaneBrush" Color="#00FFFFFF" po:Freeze="True"/>
     <!-- The slider track KillerNotes reviewed for contrast against the menu surface (KN-P08). The
          family track follows the input edge, which reads too faint on Dark. Proposed to KillerUI. -->
     <SolidColorBrush x:Key="SliderTrack"           Color="#8a7f72" po:Freeze="True"/>

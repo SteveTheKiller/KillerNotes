@@ -77,6 +77,10 @@ namespace KillerNotes.Services
                 Merge(d, $"Themes/App/Accents/{FileName(theme)}/{accent}.xaml", overwrite: true);
             Merge(d, "Themes/App/Defaults.xaml", overwrite: false);
 
+            // The notes list has no color of its own, so the window behind it shows. A theme that names one means a list
+            // that is a pane, as KillerShell's. 98SE's is a white field.
+            if (theme != Theme.SE98) d["ListPaneBrush"] = Frozen(Color.FromArgb(0, 0xFF, 0xFF, 0xFF));
+
             // KillerNotes' own layout tokens that follow a family brush. Set before the family
             // contract so its KillerShell defaults for the same names do not apply here.
             ThemeManager.Mirror(d, "BarEdgeBrush", "PaneBorderBrush");

@@ -76,6 +76,22 @@ namespace KillerNotes.Linux.Window.Tests
             });
         });
 
+        // A theme or one of its colors can name a color for lists that are panes of their own, as Delirium's teal does. The notes
+        // have none: the window behind them shows, with its color and its grain.
+        [Theory]
+        [InlineData(Accent.Red)]
+        [InlineData(Accent.Teal)]
+        public Task OnlyIn98SeTheNotesHaveAColorBehindThem(Accent accent) => RealWindow.Run(real =>
+        {
+            foreach (Theme theme in System.Enum.GetValues(typeof(Theme)))
+            {
+                var colors = new System.Windows.ResourceDictionary { ["ListPaneBrush"] = new SolidColorBrush(Avalonia.Media.Color.Parse("#303638")) };
+                ThemeManager.AppTokens!(colors, theme, accent);
+                Assert.Equal((theme, theme == Theme.SE98 ? Avalonia.Media.Colors.White : Avalonia.Media.Color.Parse("#00ffffff")), (theme, ((ISolidColorBrush)colors["ListPaneBrush"]!).Color));
+                In(theme, real, list => Assert.Equal((theme, theme != Theme.SE98), (theme, list.Background is ISolidColorBrush { Color.A: 0 })));
+            }
+        });
+
         private static void In(Theme theme, RealWindow real, System.Action<ListBox> look)
         {
             var previous = ThemeManager.Current;

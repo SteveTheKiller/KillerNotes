@@ -32,8 +32,6 @@
     <Thickness x:Key="ContentPaneMargin">0,0,4,0</Thickness>
     <!-- The sidebar panel sits 8px in from the window and the caption. -->
     <Thickness x:Key="SidebarPanelMargin">4,8,0,0</Thickness>
-    <!-- The notes list lets the chrome strip behind it show through. -->
-    <SolidColorBrush x:Key="ListPaneBrush" Color="#00FFFFFF" po:Freeze="True"/>
     <!-- The footer has no bevel and 16px of room on the left. On the right, 5px plus the copyright's 20px trailing
          margin end the text 8px before the corner grip, the gap every app keeps. -->
     <SolidColorBrush x:Key="FooterBevelDarkBrush" Color="#00FFFFFF" po:Freeze="True"/>
