@@ -70,7 +70,7 @@ namespace KillerNotes.Shell
         public static readonly DependencyProperty ActiveInkBrushProperty = DependencyProperty.Register(
             nameof(ActiveInkBrush), typeof(string), typeof(NoteTabStrip), new PropertyMetadata("ContentPaneBrush"));
         public static readonly DependencyProperty TabMinProperty = DependencyProperty.Register(
-            nameof(TabMin), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(160.0));
+            nameof(TabMin), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(KillerFamily.Windowing.TitleTabs.Narrowest));
         public static readonly DependencyProperty TabMaxProperty = DependencyProperty.Register(
             nameof(TabMax), typeof(double), typeof(NoteTabStrip), new PropertyMetadata(165.0));
 #else
@@ -78,7 +78,7 @@ namespace KillerNotes.Shell
         public static readonly StyledProperty<Border?> FootEdgeProperty = AvaloniaProperty.Register<NoteTabStrip, Border?>(nameof(FootEdge));
         public static readonly StyledProperty<double> ActiveBlendProperty = AvaloniaProperty.Register<NoteTabStrip, double>(nameof(ActiveBlend), 1.0);
         public static readonly StyledProperty<string> ActiveInkBrushProperty = AvaloniaProperty.Register<NoteTabStrip, string>(nameof(ActiveInkBrush), "ContentPaneBrush");
-        public static readonly StyledProperty<double> TabMinProperty = AvaloniaProperty.Register<NoteTabStrip, double>(nameof(TabMin), 160.0);
+        public static readonly StyledProperty<double> TabMinProperty = AvaloniaProperty.Register<NoteTabStrip, double>(nameof(TabMin), KillerFamily.Windowing.TitleTabs.Narrowest);
         public static readonly StyledProperty<double> TabMaxProperty = AvaloniaProperty.Register<NoteTabStrip, double>(nameof(TabMax), 165.0);
 #endif
 
@@ -111,7 +111,7 @@ namespace KillerNotes.Shell
         /// <summary>The narrowest a tab gets before the strip overflows. The tab face's MinWidth binds to it.</summary>
         public double TabMin
         {
-            get => GetValue(TabMinProperty) is double d ? d : 160.0;
+            get => GetValue(TabMinProperty) is double d ? d : KillerFamily.Windowing.TitleTabs.Narrowest;
             set => SetValue(TabMinProperty, value);
         }
 
@@ -304,7 +304,7 @@ namespace KillerNotes.Shell
             }
             if (_set is null) return;
             var tabs = _set.Tabs;
-            double min = Math.Max(TabMin > 0 ? TabMin : 160, NameRoom()), max = Math.Max(min, TabMax);
+            double min = Math.Max(TabMin, NameRoom()), max = Math.Max(min, TabMax);
             double available = Math.Max(0, (TabBar.ActualWidth > 0 ? TabBar.ActualWidth : ActualWidth) - ButtonRoom - 2 * TitleFlareRoom);
             // The small allowance keeps a strip sized for exactly this many tabs (the title bar's) from overflowing on rounding.
             bool overflow = (available + 0.01) / min < tabs.Count;

@@ -131,7 +131,7 @@ namespace KillerNotes.Tests
                     Rect c = Bounds(card, root), s = Bounds(strip, root);
                     bool clear = strip.TabsAtBottom ? c.Bottom <= s.Top + 4 : c.Top >= s.Bottom - 4;
                     if (!clear) failures.Add($"{when}: the card did not make room for the tab row.");
-                    if (strip.TabMax != 165 || strip.TabMin != 160) failures.Add($"{when}: the row's tabs kept the title bar's widths.");
+                    if (strip.TabMax != 165 || strip.TabMin != 120) failures.Add($"{when}: the row's tabs kept the title bar's widths.");
                 }
 
                 InTitle("1600 wide");

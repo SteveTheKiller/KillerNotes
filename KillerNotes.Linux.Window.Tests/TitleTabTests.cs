@@ -48,6 +48,9 @@ namespace KillerNotes.Linux.Window.Tests
             return In(real, Strip(real)).Left - In(real, search).Right - search.Margin.Right;
         }
 
+        private static bool ClearOfTheButtons(RealWindow real) =>
+            In(real, real.Named<Control>("TitleNoteSearch")).Right <= In(real, real.Named<Control>("DatabasesBtn")).Left;
+
         private static bool OpenNoteHasATab(RealWindow real) => Faces(real).Any(f => ((NoteTab)f.DataContext!).NoteId == real.NoteId);
 
         [Fact]
@@ -207,8 +210,15 @@ namespace KillerNotes.Linux.Window.Tests
                     string step = !now.Up ? "row" : now.Search < 31 ? "icon" : now.Search < 201 ? "small" : now.Search < 307 ? "shrinking" : "full";
                     if (step != last) real.Shoot($"order-{notes}-{wide}-{step}");
                     last = step;
-                    // Under 735 or so the title bar itself is a few pixels short of the whole box.
-                    if (!now.Up) { Assert.InRange(now.Search, wide >= 780 ? 308 : 240, 308); continue; }
+                    // Under 790 or so the title bar itself is a few pixels short of the whole box.
+                    if (!now.Up)
+                    {
+                        Assert.InRange(now.Search, wide >= 800 ? 308 : 240, 308);
+                        Assert.True(ClearOfTheButtons(real), at + " the search box runs under the notepad button.");
+                        // Four tabs still fit here at 120. They shrink together before one goes in the list.
+                        if (notes == 4 && wide >= 1070) Assert.True(now.Shown == 4 && now.Tab >= 119, at + " a tab went in the list too early.");
+                        continue;
+                    }
                     Assert.True(ToDragBy(real) >= 119.5, at + $" only {ToDragBy(real)} is left to drag by.");
                     Assert.All(Tabs(real), tab => Assert.InRange(tab.Width, 99.5, 165.5));
                     // The box keeps its width while the tabs have 120, and no tab is crowded before the box is at 200.
@@ -217,7 +227,7 @@ namespace KillerNotes.Linux.Window.Tests
                     Assert.True(now.Shown >= 2, at + " the tabs should have their own row.");
                 }
                 Assert.False(down[730].Up);
-                Assert.True(down[960].Up);
+                Assert.True(down[1100].Up);
                 for (double wide = 740; wide <= 1700; wide += 30)
                 {
                     await Wide(real, wide);
@@ -245,6 +255,7 @@ namespace KillerNotes.Linux.Window.Tests
                 Assert.False(InTitleBar(real));
                 Assert.Equal(2, Tabs(real).Count);
                 Assert.InRange(Search(real), 240, 308);
+                Assert.True(ClearOfTheButtons(real));
             }
             finally
             {
@@ -292,7 +303,8 @@ namespace KillerNotes.Linux.Window.Tests
                 }
                 Assert.True(InTitleBar(real));
                 Assert.All(Tabs(real), tab => Assert.True(tab.Top >= now.Top - 0.01, "A tab stands over the bar's top."));
-                Assert.True(In(real, real.Named<Control>("CloseBtn")).Bottom <= now.Bottom + 0.01, "The close button runs over the page.");
+                // The bar has a little room under its parts, and the buttons take that too.
+                Assert.True(In(real, real.Named<Control>("CloseBtn")).Bottom <= In(real, real.Named<Control>("TitleBarFrame")).Bottom + 0.01, "The close button runs over the page.");
                 await Grow(1);
                 Assert.Equal(before, Sizes());
                 Assert.Equal(bar, In(real, TitleBar(real)).Height);

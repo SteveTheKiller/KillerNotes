@@ -88,7 +88,7 @@
         <DataTemplate DataType="{x:Type kn:NoteTab}">
          <!-- KillerPDF's tab (#528): 165px at most, rounded on the strip's side, and the active tab's foot
               curves out onto the note card's edge line (FootEdge) under the band's shadow (FootShade).
-              TabMin and TabMax are 160 and 165 in the tab row and narrower in the title bar (TitleBarTabs.cs).
+              TabMin is 120 in the tab row and 100 in the title bar (TitleBarTabs.cs). Before one goes in the list, all shrink.
               NoteTabFace is the kit's TabSurfaceBorder with a tab item's automation peer, so screen readers see it. -->
          <kn:NoteTabFace x:Name="tabBd" CornerRadius="0" Margin="{DynamicResource TabMargin}" Padding="{DynamicResource TabPadding}"
                  RetroBottomEdges="{DynamicResource TabRetroBottomEdges}"

@@ -225,7 +225,7 @@ namespace KillerNotes.Shell
         /// </summary>
         private double TitleSearchFit(bool fold)
         {
-            if (!NoteTabBar.IsShown || !TitleTabStretch(out double searchLeft, out double page, out double to)) return SearchWidest;
+            if (!NoteTabBar.IsShown || !TitleTabStretch(out double searchLeft, out double page, out double to)) return WholeSearch;
             // The widest search that lets the strip start at a point, and where the strip starts beside a search.
             double UpTo(double from) => Math.Max(SearchNarrowest,Math.Min(SearchWidest, Math.Floor(from - TitleTabs.Grab - searchLeft)));
             double Start(double search) => Math.Max(searchLeft + search + TitleTabs.Grab, page);
@@ -239,8 +239,12 @@ namespace KillerNotes.Shell
             // The search gives up its box only for two tabs that aren't crowded.
             int tabs = _tabs.Tabs.Count;
             double two = RoomFor(Math.Min(2, tabs), NoteTabStrip.ButtonRoom * (tabs > 2 ? 2 : 1));
-            return Start(SearchFolded) + two <= to ? SearchFolded : SearchWidest;
+            return Start(SearchFolded) + two <= to ? SearchFolded : WholeSearch;
         }
+
+        /// <summary>The search's full width, or what a narrow window has of it between the name and the notepad button.</summary>
+        private double WholeSearch => TitleSearchSlot.ActualWidth <= 0 ? SearchWidest
+            : Math.Max(SearchNarrowest, Math.Min(SearchWidest, Math.Floor(TitleSearchSlot.ActualWidth - TitleNoteSearch.Margin.Left - TitleNoteSearch.Margin.Right)));
 
         /// <summary>
         /// Where the strip may go, in the title bar's own units: the search's left edge with its margins (the wordmark's end
