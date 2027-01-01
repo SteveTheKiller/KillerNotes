@@ -63,6 +63,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData("Black", "EnUS", "#E8D44B")]
         [InlineData("TrashPolka", "EnUS", "#D7263D")]
         [InlineData("Greed", "EnUS", "#E8D44B")]
+        [InlineData("Decay", "EnUS", "#E8D44B")]
         [InlineData("Dark", "Ar", "#E8D44B")]
         public async Task EveryNameStandsOnAStrokeThatCanBeToldFromWhatItLiesOn(string theme, string language, string open)
         {
