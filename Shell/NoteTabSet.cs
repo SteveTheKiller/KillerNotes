@@ -44,17 +44,13 @@ namespace KillerNotes.Shell
             }
         }
 
-        /// <summary>The open tab of a note with a color is filled by a stroke in it, the one behind its name in the list. A theme
-        /// with a pencil rings the name instead, in the pencil's own color, and the name has the note's.</summary>
+        /// <summary>The open tab of a note with a color is filled by a stroke in it, the one behind its name in the list.</summary>
         public string StrokeOwner => "note " + NoteId;
-        public Brush? StrokeBrush => TitleBrush is not SolidColorBrush own ? null : Pencil ?? new SolidColorBrush(Stroke(own).Color);
+        public Brush? StrokeBrush => TitleBrush is SolidColorBrush own ? new SolidColorBrush(Stroke(own).Color) : null;
         public Brush? StrokeLetters => System.Windows.SystemParameters.HighContrast ? System.Windows.SystemColors.WindowTextBrush
-            : TitleBrush is not SolidColorBrush own ? null
-            : Pencil != null ? (Brush)new Controls.SelectedTitleConverter().Convert([own, Ground!], typeof(Brush), null!, System.Globalization.CultureInfo.InvariantCulture)
-            : Stroke(own).Dark ? Controls.NameOnStroke.Dark : Controls.NameOnStroke.Light;
-        private static Brush? Ground => System.Windows.Application.Current?.TryFindResource("TitleGroundBrush") as Brush;
-        private static SolidColorBrush? Pencil => System.Windows.Application.Current?.TryFindResource("PencilBrush") as SolidColorBrush;
-        private static (Color Color, bool Dark) Stroke(SolidColorBrush own) => Controls.NameOnStroke.Shade(own.Color, Ground);
+            : TitleBrush is SolidColorBrush own ? Stroke(own).Dark ? Controls.NameOnStroke.Dark : Controls.NameOnStroke.Light : null;
+        private static (Color Color, bool Dark) Stroke(SolidColorBrush own) =>
+            Controls.NameOnStroke.Shade(own.Color, System.Windows.Application.Current?.TryFindResource("TitleGroundBrush") as Brush);
 
         private bool _isMarkdown;
         public bool IsMarkdown { get => _isMarkdown; internal set { if (_isMarkdown == value) return; _isMarkdown = value; Notify(); } }

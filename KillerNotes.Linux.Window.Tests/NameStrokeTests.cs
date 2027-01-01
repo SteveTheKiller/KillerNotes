@@ -187,22 +187,21 @@ namespace KillerNotes.Linux.Window.Tests
             finally { note.Title = was; }
         });
 
-        // Exposure rings the open tab's name instead of filling the tab, so the name lies on the tab itself.
+        // Exposure's own strokes are dark with light letters. A note's stroke is in the note's color there too, as in Dark.
         [Fact]
-        public Task InExposureTheOpenTabsNameIsInItsOwnColorInThePencilsRing() => RealWindow.Run(real =>
+        public Task InExposureTheOpenTabsNameIsOnAStrokeInItsOwnColor() => RealWindow.Run(real =>
         {
             var previous = ThemeManager.Current;
             try
             {
                 ThemeManager.Apply(Theme.Exposure);
-                var ground = ColorOf(Theme_("TitleGroundBrush") as IBrush);
+                Assert.Null(Theme_("PencilBrush"));
                 foreach (string color in Colors)
                 {
                     var tab = new Shell.NoteTab(1) { TitleColor = color };
-                    Assert.Equal(ColorOf(Theme_("PencilBrush") as IBrush), ColorOf(tab.StrokeBrush));
-                    var letters = ColorOf(tab.StrokeLetters);
-                    Assert.True(Contrast(letters, ground) >= 4.5, $"{letters} on {ground}");
-                    if (Contrast(Color.Parse(color), ground) >= 4.5) Assert.Equal(Color.Parse(color), letters);
+                    Color stroke = ColorOf(tab.StrokeBrush), letters = ColorOf(tab.StrokeLetters);
+                    Assert.Equal(Color.Parse(color), stroke);
+                    Assert.True(Contrast(letters, stroke) >= 4.5, $"{letters} on {stroke}");
                 }
             }
             finally { ThemeManager.Apply(previous); }

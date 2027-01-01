@@ -6,18 +6,20 @@ using KillerFamily.Controls;
 
 namespace KillerNotes.Screens
 {
-    /// <summary>One of the Killer icons (Controls/KillerIconShapes.cs, which the app links): a dark shape with a white outline, the
-    /// same in every theme but 98SE. <see cref="Kit.Icon(string, double, string)"/> makes it from the names the screens use already,
+    /// <summary>One of the Killer icons (Controls/KillerIconShapes.cs, which the app links): a dark shape with a light outline,
+    /// white in Light and silver in the dark themes. 98SE has none. <see cref="Kit.Icon(string, double, string)"/> makes it from the names the screens use already,
     /// and from an icon's own name. The Windows and Linux apps have Controls/CutIcon.cs for it.</summary>
     internal sealed class KillerIcon : Control
     {
         private readonly string _name;
         private readonly IBrush? _body;
+        private readonly bool _silver;
 
-        private KillerIcon(string name, double size, IBrush? body)
+        private KillerIcon(string name, double size, IBrush? body, bool silver)
         {
             _name = name;
             _body = body;
+            _silver = silver;
             Width = Height = size;
         }
 
@@ -26,11 +28,12 @@ namespace KillerNotes.Screens
 
         /// <summary>The icon, or null when the name has none or is a mark, which stays a plain line: the tick, the X and a small arrow.</summary>
         /// <param name="body">The shape's color where that says something, such as the color that was picked.</param>
-        internal static KillerIcon? Make(string name, double size, IBrush? body = null)
+        /// <param name="silver">The theme is dark.</param>
+        internal static KillerIcon? Make(string name, double size, IBrush? body = null, bool silver = false)
         {
             if (name is "tick" or "x" or "close" || name is "left" or "right" or "up" or "down" && size < 24) return null;
             string own = Names.GetValueOrDefault(name, name);
-            return KillerIconShapes.ByName.ContainsKey(own) ? new(own, size, body) : null;
+            return KillerIconShapes.ByName.ContainsKey(own) ? new(own, size, body, silver) : null;
         }
 
         public override void Render(DrawingContext on)
@@ -51,24 +54,25 @@ namespace KillerNotes.Screens
             double Start(double at, double wide) { double middle = at + (wide * unit - pixels) / 2; return (Math.Round(middle) - at) / unit; }
             Shapes icon = Look(_name, pixels);
             using var _ = on.PushTransform(Matrix.CreateScale(1 / unit, 1 / unit) * Matrix.CreateTranslation(Start(x, Bounds.Width), Start(y, Bounds.Height)));
-            on.DrawGeometry(null, icon.Edges, icon.Body);
+            var (edges, pale) = _silver ? (icon.Silver, Silver) : (icon.Edges, White);
+            on.DrawGeometry(null, edges, icon.Body);
             on.DrawGeometry(_body ?? Dark, null, icon.Body);
-            if (icon.Light != null) on.DrawGeometry(Pale, null, icon.Light);
+            if (icon.Light != null) on.DrawGeometry(pale, null, icon.Light);
             if (icon.Over != null)
             {
-                on.DrawGeometry(null, icon.Edges, icon.Over);
+                on.DrawGeometry(null, edges, icon.Over);
                 on.DrawGeometry(_body ?? Dark, null, icon.Over);
             }
-            if (icon.OverLight != null) on.DrawGeometry(Pale, null, icon.OverLight);
+            if (icon.OverLight != null) on.DrawGeometry(pale, null, icon.OverLight);
             if (icon.Mark != null) on.DrawGeometry(icon.MarkColor, null, icon.Mark);
         }
 
-        private sealed record Shapes(Geometry Body, Geometry? Light, Geometry? Over, Geometry? OverLight, Geometry? Mark, IBrush? MarkColor, IPen Edges);
+        private sealed record Shapes(Geometry Body, Geometry? Light, Geometry? Over, Geometry? OverLight, Geometry? Mark, IBrush? MarkColor, IPen Edges, IPen Silver);
 
         private static readonly Dictionary<(string, int), Shapes> Ready = [];
-        private static readonly IBrush Dark = Solid(KillerIconShapes.BodyColor), Pale = Solid(KillerIconShapes.LightColor);
-        private static ImmutablePen Outline(KillerIconFit.Fitted icon) => new(new ImmutableLinearGradientBrush(
-            [new ImmutableGradientStop(0, Color.Parse(KillerIconShapes.OutlineFrom)), new ImmutableGradientStop(1, Color.Parse(KillerIconShapes.OutlineTo))],
+        private static readonly IBrush Dark = Solid(KillerIconShapes.BodyColor), White = Solid(KillerIconShapes.LightColor), Silver = Solid(KillerIconFit.SilverColor);
+        private static ImmutablePen Outline(KillerIconFit.Fitted icon, string top, string foot) => new(new ImmutableLinearGradientBrush(
+            [new ImmutableGradientStop(0, Color.Parse(top)), new ImmutableGradientStop(1, Color.Parse(foot))],
             startPoint: At(icon.GradientFrom), endPoint: At(icon.GradientTo)), 2 * icon.Outline, lineJoin: PenLineJoin.Round);
 
         private static RelativePoint At(double down) => new(0, down, RelativeUnit.Absolute);   // the outline fades straight down
@@ -81,7 +85,8 @@ namespace KillerNotes.Screens
             var fitted = KillerIconFit.For(name, pixels);
             var shape = fitted.Shape;
             static Geometry? Read(string path) => path.Length == 0 ? null : StreamGeometry.Parse("F1 " + path);
-            return Ready[(name, pixels)] = new(Read(shape.Body)!, Read(shape.Light), Read(shape.Over), Read(shape.OverLight), Read(shape.Mark), shape.MarkColor.Length == 0 ? null : Solid(shape.MarkColor), Outline(fitted));
+            return Ready[(name, pixels)] = new(Read(shape.Body)!, Read(shape.Light), Read(shape.Over), Read(shape.OverLight), Read(shape.Mark), shape.MarkColor.Length == 0 ? null : Solid(shape.MarkColor),
+                Outline(fitted, KillerIconShapes.OutlineFrom, KillerIconShapes.OutlineTo), Outline(fitted, KillerIconFit.SilverFrom, KillerIconFit.SilverTo));
         }
 
         // What the screens call an icon, where that isn't its own name. From the "phone" column of Branding's icons.tsv.

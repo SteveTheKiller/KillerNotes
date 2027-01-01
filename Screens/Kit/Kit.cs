@@ -140,22 +140,22 @@ namespace KillerNotes.Screens
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        // Whether the theme on the screen has the Killer icons. 98SE keeps the line icons.
-        private static bool _own;
-        private readonly bool _hasOwn = _own = palette.Theme != "98SE";
+        // Whether the theme on the screen has the Killer icons, and whether it is dark and they are silver. 98SE keeps the line icons.
+        private static bool _own, _silver;
+        private readonly bool _hasOwn = _own = palette.Theme != "98SE", _hasSilver = _silver = palette.Color("TextBrush") is var ink && ink.R + ink.G + ink.B >= 384;
 
         /// <summary>An icon by the name the screens use for it, or by a Killer icon's own name (KillerIcon.cs). A Killer icon has its own
         /// colors, so <paramref name="color"/> is that of a mark and of 98SE's icons.</summary>
-        internal Control Icon(string name, double size = 20, string color = "TextBrush") => Icon(name, size, P.Flat(color), _hasOwn, null);
+        internal Control Icon(string name, double size = 20, string color = "TextBrush") => Icon(name, size, P.Flat(color), _hasOwn, _hasSilver, null);
 
-        internal static Control Icon(string name, double size, IBrush brush) => Icon(name, size, brush, _own, null);
+        internal static Control Icon(string name, double size, IBrush brush) => Icon(name, size, brush, _own, _silver, null);
 
-        /// <summary>The same with a color that says something, such as the one that was picked. The outline stays white.</summary>
-        internal Control Icon(string name, double size, string color, IBrush body) => Icon(name, size, P.Flat(color), _hasOwn, body);
+        /// <summary>The same with a color that says something, such as the one that was picked. The outline keeps its own.</summary>
+        internal Control Icon(string name, double size, string color, IBrush body) => Icon(name, size, P.Flat(color), _hasOwn, _hasSilver, body);
 
-        private static Control Icon(string name, double size, IBrush brush, bool own, IBrush? body)
+        private static Control Icon(string name, double size, IBrush brush, bool own, bool silver, IBrush? body)
         {
-            Control icon = own && KillerIcon.Make(name, size, body) is { } killer ? killer : new Viewbox
+            Control icon = own && KillerIcon.Make(name, size, body, silver) is { } killer ? killer : new Viewbox
             {
                 Width = size,
                 Height = size,
@@ -222,7 +222,7 @@ namespace KillerNotes.Screens
         internal Tap Danger(string icon, string text, Action action)
         {
             var red = new ImmutableSolidColorBrush(P.DangerWords);
-            var tap = Button(Icon(icon, 21, red, _hasOwn, red), text, action);
+            var tap = Button(Icon(icon, 21, red, _hasOwn, _hasSilver, red), text, action);
             tap.Padding = new(14, 0);
             SaysItself(tap, text);
             return tap;
