@@ -47,6 +47,13 @@
     change('shot_cards', /^.*?(?=\s*[:：])/, (locale === 'sv' ? 'Temat ' : '') + words.theme_malaise + (locale === 'ko' ? ' 테마' : ''));
   });
 
+  // 2.1.0: the client review is in Exposure, and the words before the colon are the theme alone.
+  Object.keys(I18N).forEach(function (locale) {
+    var words = I18N[locale];
+    if (locale === 'en' || !words.shot_workspace || !words.theme_exposure) return;
+    words.shot_workspace = words.shot_workspace.replace(/^.*?(?=\s*[:：])/, words.theme_exposure + (locale === 'ko' ? ' 테마' : ''));
+  });
+
   // The first picture of the front page: the window and three phones with the same notes.
   var sync = {
     "es": "Las mismas notas en un PC y tres teléfonos: la sincronización mantiene al día todos los dispositivos.",

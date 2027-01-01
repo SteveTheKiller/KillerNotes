@@ -68,7 +68,7 @@ The [user guide](https://killernotes.net/help.html) covers everything else. To b
 
 <table>
 <tr>
-<td width="50%"><img src="notes-landing/screenshots/01.png" alt="Cyanotic theme with a client review, system status table, editor card with table actions, and nested groups"><br><sub>Cyanotic: a system status table, its editor card, and nested client groups.</sub></td>
+<td width="50%"><img src="notes-landing/screenshots/01.png" alt="Exposure theme with a client review, system status table, editor card with table actions, and nested groups"><br><sub>Exposure: a system status table, its editor card, and nested client groups.</sub></td>
 <td width="50%"><img src="notes-landing/screenshots/03.png" alt="Sepulchre theme with the sidebar on the right and a Markdown runbook in Split view"><br><sub>Sepulchre, sidebar on the right: Split view shows Markdown source and the rendered page side by side.</sub></td>
 </tr>
 <tr>
