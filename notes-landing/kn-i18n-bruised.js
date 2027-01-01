@@ -52,17 +52,17 @@
     count('site_themes_current');
     count('and_look_d');
     count('t_spec_r13v');
-    change('site_themes_current', '57', '69');
-    change('site_themes_current', '۵۷', '۶۹');
+    change('site_themes_current', '57', '76');
+    change('site_themes_current', '۵۷', '۷۶');
     change('hp_72', row[4], row[5]);
 
-    // "98SE, Trash Polka and Exposure" gets Bruised and Sepulchre, which has eight colors now: the "and" moves behind Bruised,
-    // and commas take its place.
+    // "98SE, Trash Polka and Exposure" gets Bruised, and Mourning and Sepulchre, which have eight colors now: the "and" moves
+    // behind Mourning, and commas take its place.
     var text = words.site_themes_current, trash = words.theme_trashpolka;
     var from = text ? text.indexOf(trash) + trash.length : 0, to = text ? text.indexOf(last, from) : -1;
     if (to > 0) {
       var and = text.slice(from, to), comma = /^(zh|zh-cn|ja)$/.test(locale) ? '、' : /^(fa|ur)$/.test(locale) ? '، ' : locale === 'th' ? ' ' : locale === 'ar' ? and : ', ';
-      words.site_themes_current = text.slice(0, from) + comma + last + comma + row[0] + (locale === 'it' ? ' e ' : and) + words.theme_sepulchre + text.slice(to + last.length);
+      words.site_themes_current = text.slice(0, from) + comma + last + comma + row[0] + comma + words.theme_mourning + (locale === 'it' ? ' e ' : and) + words.theme_sepulchre + text.slice(to + last.length);
     }
     // In the list of all themes Bruised stands where Blood did.
     [greed, cyanotic].forEach(function (old) {
