@@ -140,7 +140,7 @@ namespace KillerNotes.Screens
         }
 
         // Where the kit's theme card reads and keeps what was chosen.
-        private static string? Kept(AppView app, string setting) => app.Settings[setting];
-        private static void Keep(AppView app, string setting, string value) => app.Settings[setting] = value;
+        private static string? Kept(AppView app, string setting) => Palette.Kept(app.Settings, setting);
+        private static void Keep(AppView app, string setting, string value) => Palette.Keep(app.Settings, setting, value);
     }
 }

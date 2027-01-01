@@ -16,9 +16,8 @@ namespace KillerNotes.Shell
     {
         private static readonly Theme[] PickerThemes =
         [
-            Theme.Dark, Theme.Light, Theme.Black, Theme.SE98, Theme.TrashPolka, Theme.Exposure, Theme.Blood, Theme.Greed,
-            Theme.Cyanotic, Theme.Ectoplasm, Theme.Decay,
-            Theme.Malaise, Theme.Sepulchre, Theme.Delirium, Theme.Mourning
+            Theme.Dark, Theme.Light, Theme.Black, Theme.SE98, Theme.TrashPolka, Theme.Exposure, Theme.Bruised,
+            Theme.Ectoplasm, Theme.Decay, Theme.Malaise, Theme.Sepulchre, Theme.Delirium, Theme.Mourning
         ];
         private static readonly (Accent Accent, string Color)[] DarkStripColors =
         [(Accent.Red,"#DD504B"),(Accent.Orange,"#E8962C"), (Accent.Yellow, "#EAD900"),(Accent.Green,"#1EA54C"),(Accent.Teal,"#1FB8A8"),(Accent.Blue,"#4580D9"),(Accent.Purple,"#B982E3"), (Accent.Magenta, "#FF52C9")];
@@ -28,12 +27,14 @@ namespace KillerNotes.Shell
         [(Accent.Red,"#FF2929"),(Accent.Orange,"#FF910A"), (Accent.Yellow, "#FFEB00"),(Accent.Green,"#00FF66"),(Accent.Teal,"#0AFFE7"),(Accent.Blue,"#298DFF"),(Accent.Purple,"#B829FF"), (Accent.Magenta, "#FF2BBD")];
         private static readonly (Accent Accent, string Color)[] SE98StripColors =
         [(Accent.Red,"#800000"),(Accent.Orange,"#A05000"), (Accent.Yellow, "#EAD900"),(Accent.Green,"#006000"),(Accent.Teal,"#008080"),(Accent.Blue,"#000080"),(Accent.Purple,"#5A376E"), (Accent.Magenta, "#750052")];
-        // Blood, Ember, Yellow, Moss, Teal, Cobalt, Violet, Rose.
+        // Red, Ember, Yellow, Moss, Teal, Cobalt, Violet, Rose.
         private static readonly (Accent Accent, string Color)[] TrashPolkaStripColors =
         [(Accent.Red,"#D7263D"),(Accent.Orange,"#EE7B22"), (Accent.Yellow, "#EED500"),(Accent.Green,"#7A9A3A"),(Accent.Teal,"#1E9A96"),(Accent.Blue,"#3A6FD0"),(Accent.Purple,"#8A4CC2"), (Accent.Magenta, "#E4588E")];
         // Oxblood, rust, dark amber, bottle green, deep teal, Prussian blue, aubergine, wine.
         private static readonly (Accent Accent, string Color)[] ExposureStripColors =
         [(Accent.Red,"#75090D"),(Accent.Orange,"#8A2D0B"), (Accent.Yellow, "#7C4906"),(Accent.Green,"#0F4C23"),(Accent.Teal,"#075156"),(Accent.Blue,"#0B366E"),(Accent.Purple,"#511D67"), (Accent.Magenta, "#720E3C")];
+        private static readonly (Accent Accent, string Color)[] BruisedStripColors =
+        [(Accent.Red,"#CC1A2B"),(Accent.Orange,"#E3701D"), (Accent.Yellow, "#EDD22E"),(Accent.Green,"#138A42"),(Accent.Teal,"#1A8888"),(Accent.Blue,"#1A7DB0"),(Accent.Purple,"#991FE8"), (Accent.Magenta, "#C63288")];
         private readonly Dictionary<Theme, RadioButton> _themeRadios = [];
         private readonly List<Border> _accentStripDots = [];
         private Grid? _accentStripHost;
@@ -362,6 +363,7 @@ namespace KillerNotes.Shell
             Theme.SE98 => SE98StripColors,
             Theme.TrashPolka => TrashPolkaStripColors,
             Theme.Exposure => ExposureStripColors,
+            Theme.Bruised => BruisedStripColors,
             _ => DarkStripColors,
         };
 
@@ -381,7 +383,16 @@ namespace KillerNotes.Shell
                 {
                     Source = new Uri($"/KillerNotes;component/{path}", UriKind.Relative)
                 };
-                if (palette["SelectionBg"] is Brush fill) brush = fill.CloneCurrentValue();
+                // Bruised selects in a cream that is the same in most of its colors, so there a pill shows the color itself,
+                // shaded as a selection is.
+                if (family == Theme.Bruised && palette["SelectionAccent"] is SolidColorBrush { Color: var own })
+                {
+                    var shaded = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) };
+                    shaded.GradientStops.Add(new GradientStop(own, 0));
+                    shaded.GradientStops.Add(new GradientStop(Color.FromRgb((byte)(own.R * 0.84), (byte)(own.G * 0.84), (byte)(own.B * 0.84)), 1));
+                    brush = shaded;
+                }
+                else if (palette["SelectionBg"] is Brush fill) brush = fill.CloneCurrentValue();
             }
             brush.Freeze();
             AccentStripBrushes[(family, accent)] = brush;

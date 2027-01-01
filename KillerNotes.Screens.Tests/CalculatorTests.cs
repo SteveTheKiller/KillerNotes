@@ -174,7 +174,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData("TrashPolka", 360, 720)]
         [InlineData("98SE", 360, 720)]
         [InlineData("Light", 720, 360)]
-        [InlineData("Blood", 1280, 800)]
+        [InlineData("Bruised", 1280, 800)]
         public async Task ItLeavesRoomForTheNoteAndItsKeysAreBigEnough(string theme, double width, double height)
         {
             long id = Add("Invoice", Notes.From("<P>Service call, 3 hours</P><P>Parts</P><P>Total:</P>"));

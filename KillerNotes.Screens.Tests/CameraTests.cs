@@ -56,7 +56,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData(411, 185, 227, "Ar", "98SE")]
         [InlineData(411, 185, 227, "HuHU", "TrashPolka")]
         [InlineData(360, 160, 200, "EnUS", "Black")]
-        [InlineData(600, 290, 330, "EnUS", "Blood")]
+        [InlineData(600, 290, 330, "EnUS", "Bruised")]
         public async Task TheTopLineGoesAroundTheCamera(int width, int left, int right, string language, string theme)
         {
             Prepare("Printers", theme, language);

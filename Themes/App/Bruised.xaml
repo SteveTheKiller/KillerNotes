@@ -1,5 +1,6 @@
 <!-- KillerNotes' own theme values: keys only KillerNotes' views use. ThemeManager.AppTokens
-     (Services/AppTheme.cs) merges the Greed values over the family palette. -->
+     (Services/AppTheme.cs) merges the Bruised values over the family palette. Its slider track is red's, and the
+     other seven colors have theirs in Accents/Bruised. -->
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
@@ -14,5 +15,5 @@
     <SolidColorBrush x:Key="KnCatEdit"   Color="#ff901f" po:Freeze="True"/>
     <!-- The slider track KillerNotes reviewed for contrast against the menu surface (KN-P08). The
          family track follows the input edge, which reads too faint on Dark. Proposed to KillerUI. -->
-    <SolidColorBrush x:Key="SliderTrack" Color="#499367" po:Freeze="True"/>
+    <SolidColorBrush x:Key="SliderTrack" Color="#B26C6C" po:Freeze="True"/>
 </ResourceDictionary>

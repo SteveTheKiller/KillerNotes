@@ -46,7 +46,7 @@ namespace KillerNotes.Linux.Window.Tests
         [InlineData(Theme.Dark)]
         [InlineData(Theme.Light)]
         [InlineData(Theme.TrashPolka)]
-        [InlineData(Theme.Greed)]
+        [InlineData(Theme.Bruised)]
         public Task EveryNameStandsOnAStrokeInItsColorOrInGrayAndNothingMoves(Theme theme) => InList(theme, (real, list, note) =>
         {
             var name = Name(list, note);
@@ -86,7 +86,7 @@ namespace KillerNotes.Linux.Window.Tests
         [Theory]
         [InlineData(Theme.Dark)]
         [InlineData(Theme.Light)]
-        [InlineData(Theme.Greed)]
+        [InlineData(Theme.Bruised)]
         public Task AStrokeInTheSelectionsColorTakesAnotherShadeWhileItIsSelected(Theme theme) => InList(theme, (real, list, note) =>
         {
             var fill = Assert.IsAssignableFrom<IGradientBrush>(Theme_("SelectionBg"));

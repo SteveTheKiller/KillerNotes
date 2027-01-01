@@ -23,7 +23,7 @@ namespace KillerNotes.Tests
         public static TheoryData<int, string> FloatingWindows()
         {
             var data = new TheoryData<int, string>();
-            foreach (var theme in new[] { Theme.Cyanotic, Theme.Black, Theme.Light, Theme.SE98 })
+            foreach (var theme in new[] { Theme.Bruised, Theme.Black, Theme.Light, Theme.SE98 })
                 foreach (string window in new[] { "Dictation", "Sketch", "Graph" })
                     data.Add((int)theme, window);
             return data;
@@ -51,7 +51,7 @@ namespace KillerNotes.Tests
         });
 
         [Theory]
-        [InlineData((int)Theme.Cyanotic)]
+        [InlineData((int)Theme.Bruised)]
         [InlineData((int)Theme.SE98)]
         public void TheGraphCloseButtonShowsItsX(int themeId) => WithTheme((Theme)themeId, "en-US", () =>
         {
@@ -73,7 +73,7 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
-        public void TheDialogCloseXIsTheFamilySizeLikeEveryOtherWindow() => WithTheme(Theme.Cyanotic, "en-US", () =>
+        public void TheDialogCloseXIsTheFamilySizeLikeEveryOtherWindow() => WithTheme(Theme.Bruised, "en-US", () =>
         {
             var bar = new DialogTitleBar();
             var close = (Button)bar.FindName("CloseButton");
@@ -87,7 +87,7 @@ namespace KillerNotes.Tests
         // disagreed. Laid out side by side, the X has to land in the same place on both, 98SE
         // included, where the shared bar's caption band ran edge to edge over the frame.
         [Theory]
-        [InlineData((int)Theme.Cyanotic)]
+        [InlineData((int)Theme.Bruised)]
         [InlineData((int)Theme.Black)]
         [InlineData((int)Theme.Light)]
         [InlineData((int)Theme.Dark)]
@@ -114,7 +114,7 @@ namespace KillerNotes.Tests
         public static TheoryData<int, double> CloseGlyphScales()
         {
             var data = new TheoryData<int, double>();
-            foreach (var theme in new[] { Theme.SE98, Theme.Cyanotic, Theme.Dark, Theme.Light })
+            foreach (var theme in new[] { Theme.SE98, Theme.Bruised, Theme.Dark, Theme.Light })
                 foreach (double dpi in new[] { 1.0, 1.25, 1.5, 2.0 }) data.Add((int)theme, dpi);
             return data;
         }
@@ -163,7 +163,7 @@ namespace KillerNotes.Tests
         public static TheoryData<int, string, double> CloseCornerScales()
         {
             var data = new TheoryData<int, string, double>();
-            foreach (var theme in new[] { Theme.Cyanotic, Theme.Dark, Theme.Light })
+            foreach (var theme in new[] { Theme.Bruised, Theme.Dark, Theme.Light })
                 foreach (string dialog in new[] { "Confirm", "Password" })
                     foreach (double dpi in new[] { 1.0, 1.25, 1.5, 2.0 }) data.Add((int)theme, dialog, dpi);
             return data;
@@ -198,7 +198,7 @@ namespace KillerNotes.Tests
         // new style can bring one back.
         [Theory]
         [InlineData((int)Theme.Dark)]
-        [InlineData((int)Theme.Cyanotic)]
+        [InlineData((int)Theme.Bruised)]
         [InlineData((int)Theme.Light)]
         public void NoButtonStyleCastsAShadow(int themeId) => WithTheme((Theme)themeId, "en-US", () =>
         {
@@ -268,8 +268,8 @@ namespace KillerNotes.Tests
         }
 
         [Theory]
-        [InlineData("en-US", (int)Theme.Cyanotic)]
-        [InlineData("de-DE", (int)Theme.Cyanotic)]
+        [InlineData("en-US", (int)Theme.Bruised)]
+        [InlineData("de-DE", (int)Theme.Bruised)]
         [InlineData("en-US", (int)Theme.SE98)]
         [InlineData("ru-RU", (int)Theme.SE98)]
         public void TheBackupFooterButtonsNeverOverlap(string language, int themeId) => WithTheme((Theme)themeId, language, () =>

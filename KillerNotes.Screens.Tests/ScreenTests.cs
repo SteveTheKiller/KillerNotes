@@ -144,7 +144,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData("TrashPolka", "EnUS")]
         [InlineData("98SE", "De")]
         [InlineData("Light", "HeIL")]
-        [InlineData("Blood", "EnUS")]
+        [InlineData("Bruised", "EnUS")]
         public async Task TheCopyrightIsOnTheOpeningScreensAndInAboutButNotUnderTheNote(string theme, string language)
         {
             const string copyright = "© 2027 Steve the Killer";
@@ -1040,7 +1040,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData("Light", "EnUS")]
         [InlineData("TrashPolka", "De")]
         [InlineData("98SE", "JaJP")]
-        [InlineData("Blood", "HeIL")]
+        [InlineData("Bruised", "HeIL")]
         public async Task EveryPageIsDrawnInOtherThemesAndLanguages(string theme, string language)
         {
             long id = Fill();

@@ -484,7 +484,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData("TrashPolka", "EnUS", 360, 720)]
         [InlineData("Light", "HeIL", 360, 720)]
         [InlineData("98SE", "De", 360, 720)]
-        [InlineData("Blood", "EnUS", 720, 360)]
+        [InlineData("Bruised", "EnUS", 720, 360)]
         public async Task ThePadIsDrawnInOtherThemesAndSideways(string theme, string language, double width, double height)
         {
             Remember(Add("Rack", Line(NoteNode.Run("cables"))), theme, language);

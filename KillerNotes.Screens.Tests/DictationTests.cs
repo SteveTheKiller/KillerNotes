@@ -425,7 +425,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData("TrashPolka", "EnUS", 360, 720)]
         [InlineData("Light", "HeIL", 360, 720)]
         [InlineData("98SE", "De", 720, 360)]
-        [InlineData("Blood", "JaJP", 360, 720)]
+        [InlineData("Bruised", "JaJP", 360, 720)]
         public async Task ItFitsEveryThemeAndLanguage(string theme, string language, double width, double height)
         {
             Remember(Add("Rack", Line(NoteNode.Run("cables "))), theme, language);

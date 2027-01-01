@@ -6,6 +6,7 @@ using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
+using Avalonia.Media.Immutable;
 using Avalonia.VisualTree;
 
 // What the pages of the phone apps are filled with, and the cards that ask something. The app's half of Page is the
@@ -280,8 +281,10 @@ namespace KillerNotes.Screens
                 {
                     bool chosen = accent == k.P.Accent;
                     string name = w[Kit.AccentWord + accent];
-                    // Each shows its accent the way a selection does.
-                    var face = new Palette(k.P.Theme, accent)["SelectionBg"];
+                    // Each shows its accent the way a selection does. Bruised selects in a cream that is nearly the same in every
+                    // color, so there it shows the color itself, shaded as a selection is.
+                    var look = new Palette(k.P.Theme, accent);
+                    var face = k.P.Theme == "Bruised" ? Shaded(look.Color("SelectionAccent")) : look["SelectionBg"];
                     var ring = chosen ? k.P.Flat("TextBrush") : null;
                     var pill = k.Button(classic ? new Control() : new ColorPiece(face, pills.Children.Count, ring), chosen ? k.Chosen(name) : name, () => Again(k.P.Theme, accent), 42);
                     (pill.HorizontalAlignment, pill.VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
@@ -335,5 +338,9 @@ namespace KillerNotes.Screens
             var line = new Grid { ColumnDefinitions = new("*,Auto"), ColumnSpacing = 14, Margin = new(8, 0, 4, 0), Children = { k.Text(words), grain } };
             dialog = Custom(app, w[Kit.ThemeWord], all, beside: pills, below: line);
         }
+
+        private static ImmutableLinearGradientBrush Shaded(Color color) => new(
+            [new ImmutableGradientStop(0, color), new ImmutableGradientStop(1, Color.FromRgb((byte)(color.R * 0.84), (byte)(color.G * 0.84), (byte)(color.B * 0.84)))],
+            startPoint: new RelativePoint(0, 0, RelativeUnit.Relative), endPoint: new RelativePoint(0, 1, RelativeUnit.Relative));
     }
 }

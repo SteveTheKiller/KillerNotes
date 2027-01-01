@@ -48,7 +48,7 @@ namespace KillerNotes.Tests
         });
 
         [Fact]
-        public void BloodsPeachAccentLeansOrangeBrownNotBlue() => Sta.RunApplication(() =>
+        public void BruisedsPeachAccentLeansOrangeBrownNotBlue() => Sta.RunApplication(() =>
         {
             var lean = GrainTexture.LeanFor(Color.FromRgb(0xf8, 0xc9, 0x9e), Color.FromRgb(0x24, 0x0c, 0x0d));
             Assert.NotNull(lean);

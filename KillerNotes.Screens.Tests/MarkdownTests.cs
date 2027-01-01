@@ -293,7 +293,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData("Light", "EnUS", 360, 720)]
         [InlineData("98SE", "EnUS", 360, 720)]
         [InlineData("TrashPolka", "EnUS", 360, 720)]
-        [InlineData("Blood", "EnUS", 720, 360)]
+        [InlineData("Bruised", "EnUS", 720, 360)]
         [InlineData("Dark", "HeIL", 360, 720)]
         public async Task ItIsDrawnInEveryTheme(string theme, string language, int width, int height)
         {

@@ -94,8 +94,8 @@ namespace KillerNotes.Screens
 
         private Kit MakeKit()
         {
-            string theme = Settings["Theme"] ?? "Black";
-            var palette = new Palette(theme, Settings[Palette.AccentSetting(theme)] ?? Palette.FirstAccent(theme));
+            string theme = Palette.Kept(Settings, "Theme") ?? "Black";
+            var palette = new Palette(theme, Palette.Kept(Settings, Palette.AccentSetting(theme)) ?? Palette.FirstAccent(theme));
             if (_ink?.IsFor(palette) != true)
             {
                 _ink?.Stop();

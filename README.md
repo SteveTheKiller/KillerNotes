@@ -44,7 +44,7 @@ KillerNotes is a free, open-source notes app for Windows, Linux, and Android. It
 - Use it from the command line
 - Find every shortcut in a list and on a keyboard map
 - Screen reader support, and scaling for the whole app
-- 15 themes and 30 languages, including right-to-left ones
+- 13 themes and 30 languages, including right-to-left ones
 
 ## Install
 

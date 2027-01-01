@@ -894,9 +894,7 @@ Za deljenje brez gesla pustite obe polji prazni.</sys:String>
     <sys:String x:Key="Str_Theme_Light">Svetla</sys:String>
     <sys:String x:Key="Str_Theme_Black">Črna</sys:String>
     <sys:String x:Key="Str_Theme_SE98">98SE</sys:String>
-    <sys:String x:Key="Str_Theme_Blood">Kri</sys:String>
-    <sys:String x:Key="Str_Theme_Greed">Pohlep</sys:String>
-    <sys:String x:Key="Str_Theme_Cyanotic">Cianotična</sys:String>
+    <sys:String x:Key="Str_Theme_Bruised">Modrica</sys:String>
     <sys:String x:Key="Str_Theme_Ectoplasm">Ektoplazma</sys:String>
     <sys:String x:Key="Str_Theme_Decay">Razkroj</sys:String>
     <sys:String x:Key="Str_Theme_Malaise">Slabost</sys:String>

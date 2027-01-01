@@ -58,7 +58,7 @@ namespace KillerNotes.Screens.Tests
         {
             Assert.Equal(Color.Parse("#00ff66"), new Palette("Black", "Green").Color("PrimaryBrush"));
             Assert.Equal(Color.Parse("#BD37FF"), new Palette("Black", "Purple").Color("PrimaryBrush"));
-            Assert.Equal(Color.Parse("#f8c99e"), new Palette("Blood", "Purple").Color("PrimaryBrush"));
+            Assert.Equal(Color.Parse("#f8c99e"), new Palette("Bruised", "Red").Color("PrimaryBrush"));
             Assert.Equal("Black", new Palette("Nonsense", "Green").Theme);
         }
 
@@ -142,12 +142,12 @@ namespace KillerNotes.Screens.Tests
             try
             {
                 string file = Path.Combine(folder, "settings.json");
-                var settings = new Settings(file) { ["Theme"] = "Blood" };
+                var settings = new Settings(file) { ["Theme"] = "Decay" };
                 settings.Set("FullScreen", true);
                 settings.Set("LockMinutes", 5);
-                settings["Theme"] = "Greed";
+                settings["Theme"] = "Malaise";
                 var again = new Settings(file);
-                Assert.Equal(("Greed", true, 5), (again["Theme"], again.Is("FullScreen"), again.Number("LockMinutes", 1)));
+                Assert.Equal(("Malaise", true, 5), (again["Theme"], again.Is("FullScreen"), again.Number("LockMinutes", 1)));
                 again["Theme"] = null;
                 Assert.Null(new Settings(file)["Theme"]);
                 File.WriteAllText(file, "{ nonsense");

@@ -73,7 +73,7 @@ namespace KillerNotes.Tests
         });
 
         [Theory]
-        [InlineData(false, Theme.Cyanotic)]
+        [InlineData(false, Theme.Bruised)]
         [InlineData(true, Theme.SE98)]
         public void HostUndoRestoresBranchMembershipsAndRoles(bool rename, Theme theme) => CardColorBehaviorTests.WithShell((window, host) =>
         {

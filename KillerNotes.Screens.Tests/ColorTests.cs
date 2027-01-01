@@ -45,10 +45,11 @@ namespace KillerNotes.Screens.Tests
             }, Width, Height);
         }
 
-        // 485 is the width of a Pixel 8a with its text a step smaller. Blood takes no accent.
+        // 485 is the width of a Pixel 8a with its text a step smaller. Decay takes no accent.
         [Theory]
         [InlineData("Dark", "EnUS", 485, 1078)]
-        [InlineData("Blood", "EnUS", 485, 1078)]
+        [InlineData("Decay", "EnUS", 485, 1078)]
+        [InlineData("Bruised", "EnUS", 485, 1078)]
         [InlineData("98SE", "EnUS", 485, 1078)]
         [InlineData("TrashPolka", "EnUS", 485, 1078)]
         [InlineData("Light", "HeIL", 485, 1078)]
@@ -74,7 +75,7 @@ namespace KillerNotes.Screens.Tests
             }, width, height);
         }
 
-        // The five that take an accent are at the top, as in the Windows app (Shell/ThemeFlyout.cs), and the
+        // The seven that take an accent are at the top, as in the Windows app (Shell/ThemeFlyout.cs), and the
         // accents are only there while one of them is in use.
         [Fact]
         public async Task TheThemesWithAccentsComeFirstAndOnlyTheyShowAccents()
@@ -82,7 +83,7 @@ namespace KillerNotes.Screens.Tests
             Start();
             await Phone.Run(Folder, phone =>
             {
-                string[] order = ["Dark", "Light", "Black", "98SE", "Trash Polka", "Blood", "Greed", "Cyanotic", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning"];
+                string[] order = ["Dark", "Light", "Black", "98SE", "Trash Polka", "Exposure", "Bruised", "Ectoplasm", "Decay", "Malaise", "Sepulchre", "Delirium", "Mourning"];
                 foreach (string theme in order)
                 {
                     phone.App.CloseAll();
@@ -95,8 +96,8 @@ namespace KillerNotes.Screens.Tests
                     Dialogs.Theme(phone.App);
                     phone.Settle();
                     int accents = phone.App.GetVisualDescendants().OfType<Button>().Count(b => AccentNames(phone).Contains(AutomationProperties.GetName(b)));
-                    Assert.Equal((theme, Array.IndexOf(order, theme) < 5 ? 8 : 0), (theme, accents));
-                    if (theme is "Trash Polka" or "Blood") phone.Picture("60-order-" + theme.Replace(" ", ""));
+                    Assert.Equal((theme, Array.IndexOf(order, theme) < 7 ? 8 : 0), (theme, accents));
+                    if (theme is "Trash Polka" or "Decay") phone.Picture("60-order-" + theme.Replace(" ", ""));
                 }
             }, Width, Height);
         }
@@ -279,7 +280,7 @@ namespace KillerNotes.Screens.Tests
                 // It stays off in another theme, and comes back.
                 Dialogs.Theme(app);
                 phone.Settle();
-                phone.Tap(w["Theme_Cyanotic"]);
+                phone.Tap(w["Theme_Ectoplasm"]);
                 Look();
                 Assert.Equal(1, all["note"]);
                 Dialogs.Theme(app);

@@ -75,7 +75,7 @@ namespace KillerNotes.Screens.Tests
         [Theory]
         [InlineData("Light", "EnUS")]
         [InlineData("98SE", "EnUS")]
-        [InlineData("Blood", "HeIL")]
+        [InlineData("Bruised", "HeIL")]
         public async Task HtmlIsDrawnInTheThemeAlsoAfterItChanges(string theme, string language)
         {
             Start(Html + "<P>&lt;pre&gt;ping -c 3&lt;/pre&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Port&lt;/th&gt;&lt;td&gt;12&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</P>", "Rendered", "Black", language);

@@ -1021,9 +1021,7 @@ La begge feltene stå tomme for å dele uten passord.</sys:String>
     <sys:String x:Key="Str_Theme_Light">Lys</sys:String>
     <sys:String x:Key="Str_Theme_Black">Svart</sys:String>
     <sys:String x:Key="Str_Theme_SE98">98SE</sys:String>
-    <sys:String x:Key="Str_Theme_Blood">Blod</sys:String>
-    <sys:String x:Key="Str_Theme_Greed">Grådighet</sys:String>
-    <sys:String x:Key="Str_Theme_Cyanotic">Cyanotisk</sys:String>
+    <sys:String x:Key="Str_Theme_Bruised">Blåmerke</sys:String>
     <sys:String x:Key="Str_Theme_Ectoplasm">Ektoplasma</sys:String>
     <sys:String x:Key="Str_Theme_Decay">Forfall</sys:String>
     <sys:String x:Key="Str_Theme_Malaise">Ubehag</sys:String>
