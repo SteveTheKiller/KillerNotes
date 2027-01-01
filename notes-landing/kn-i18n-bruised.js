@@ -34,6 +34,38 @@
     "fa": ["کبودی", "کبودی به رنگ سبز", "کبودی به رنگ قرمز", "کبودی به رنگ آبی", "پانزده", "سیزده"],
     "ur": ["چوٹ زدہ", "سبز رنگ میں چوٹ زدہ", "سرخ رنگ میں چوٹ زدہ", "نیلے رنگ میں چوٹ زدہ", "پندرہ", "تیرہ"]
   };
+  // Malaise and Ectoplasm are Delirium's teal and purple. Each row: Delirium in purple and in teal, then eleven.
+  var delirium = {
+    "it": ["Delirio in viola", "Delirio in verde acqua", "undici"],
+    "es": ["Delirio en morado", "Delirio en verde azulado", "once"],
+    "fr": ["Délire en violet", "Délire en bleu sarcelle", "onze"],
+    "de": ["Delirium in Lila", "Delirium in Petrol", "elf"],
+    "pt": ["Delírio em roxo", "Delírio em verde-azulado", "onze"],
+    "nb": ["Delirium i lilla", "Delirium i blågrønt", "elleve"],
+    "sv": ["Delirium i lila", "Delirium i blågrönt", "elva"],
+    "pl": ["Delirium w fiolecie", "Delirium w kolorze morskim", "jedenaście"],
+    "cs": ["Delirium ve fialové", "Delirium v modrozelené", "jedenáct"],
+    "sl": ["Delirij v vijolični", "Delirij v modrozeleni", "enajstimi"],
+    "hu": ["Delírium lilában", "Delírium kékeszöldben", "tizenegy"],
+    "tr": ["Hezeyan (mor)", "Hezeyan (camgöbeği)", "on bir"],
+    "ru": ["Бред в фиолетовом цвете", "Бред в бирюзовом цвете", "одиннадцать"],
+    "uk": ["Марення у фіолетовому кольорі", "Марення у бірюзовому кольорі", "одинадцять"],
+    "kk": ["Сандырақ (күлгін)", "Сандырақ (көкшіл жасыл)", "он бір"],
+    "vi": ["Mê sảng màu tím", "Mê sảng màu xanh mòng két", "mười một"],
+    "id": ["Delirium warna ungu", "Delirium warna hijau kebiruan", "sebelas"],
+    "nl": ["Delirium in paars", "Delirium in blauwgroen", "elf"],
+    "th": ["เพ้อคลั่งสีม่วง", "เพ้อคลั่งสีเขียวอมน้ำเงิน", "สิบเอ็ด"],
+    "ja": ["紫のデリリウム", "ティールのデリリウム", "11"],
+    "ko": ["섬망(보라)", "섬망(청록)", "열한"],
+    "zh-cn": ["谵妄（紫色）", "谵妄（青色）", "十一"],
+    "zh": ["譫妄（紫色）", "譫妄（青色）", "十一"],
+    "bn": ["বেগুনি রঙের প্রলাপ", "টিল রঙের প্রলাপ", "এগারোটি"],
+    "hi": ["बैंगनी रंग में प्रलाप", "हरे-नीले रंग में प्रलाप", "ग्यारह"],
+    "ar": ["الهذيان بالأرجواني", "الهذيان بالأزرق المخضر", "إحدى عشرة"],
+    "he": ["הזיה בסגול", "הזיה בטורקיז", "אחת עשרה"],
+    "fa": ["هذیان به رنگ بنفش", "هذیان به رنگ سبز‌آبی", "یازده"],
+    "ur": ["جامنی رنگ میں ہذیان", "ٹیل رنگ میں ہذیان", "گیارہ"]
+  };
   Object.keys(rows).forEach(function (locale) {
     var words = I18N[locale], row = rows[locale];
     if (!words) return;
@@ -56,13 +88,13 @@
     change('site_themes_current', '۵۷', '۷۶');
     change('hp_72', row[4], row[5]);
 
-    // "98SE, Trash Polka and Exposure" gets Bruised, and Mourning and Sepulchre, which have eight colors now: the "and" moves
-    // behind Mourning, and commas take its place.
+    // "98SE, Trash Polka and Exposure" gets Bruised, and Mourning, Delirium and Sepulchre, which have eight colors now: the
+    // "and" moves behind Delirium, and commas take its place.
     var text = words.site_themes_current, trash = words.theme_trashpolka;
     var from = text ? text.indexOf(trash) + trash.length : 0, to = text ? text.indexOf(last, from) : -1;
     if (to > 0) {
       var and = text.slice(from, to), comma = /^(zh|zh-cn|ja)$/.test(locale) ? '、' : /^(fa|ur)$/.test(locale) ? '، ' : locale === 'th' ? ' ' : locale === 'ar' ? and : ', ';
-      words.site_themes_current = text.slice(0, from) + comma + last + comma + row[0] + comma + words.theme_mourning + (locale === 'it' ? ' e ' : and) + words.theme_sepulchre + text.slice(to + last.length);
+      words.site_themes_current = text.slice(0, from) + comma + last + comma + row[0] + comma + words.theme_mourning + comma + words.theme_delirium + (locale === 'it' ? ' e ' : and) + words.theme_sepulchre + text.slice(to + last.length);
     }
     // In the list of all themes Bruised stands where Blood did.
     [greed, cyanotic].forEach(function (old) {
@@ -70,7 +102,28 @@
     });
     change('t_spec_r13v', blood, row[0]);
 
+    // Thirteen themes with 76 looks are eleven with 81.
+    var malaise = words.theme_malaise, ectoplasm = words.theme_ectoplasm, now = delirium[locale];
+    change('shot_sysmenu', ectoplasm, now[0]);
+    change('shot_cards', malaise, now[1]);
+    ['site_themes_current', 'and_look_d', 't_spec_r13v'].forEach(function (key) {
+      change(key, '13', '11');
+      change(key, '১৩', '১১');
+      change(key, '۱۳', '۱۱');
+    });
+    change('site_themes_current', '76', '81');
+    change('site_themes_current', '۷۶', '۸۱');
+    if (locale === 'ru') change('site_themes_current', '81 вариантов', '81 вариант');
+    if (locale === 'uk') change('site_themes_current', '81 виглядів', '81 вигляд');
+    change('hp_72', row[5], now[2]);
+    if (locale === 'sl') change('hp_72', 's enajstimi', 'z enajstimi');
+    [malaise, ectoplasm].forEach(function (old) {
+      change('t_spec_r13v', new RegExp('[,،、]\\s*' + old + '(?=[,،、)）])'), '');
+    });
+
     words.theme_bruised = row[0];
+    delete words.theme_malaise;
+    delete words.theme_ectoplasm;
     delete words.theme_blood;
     delete words.theme_greed;
     delete words.theme_cyanotic;
