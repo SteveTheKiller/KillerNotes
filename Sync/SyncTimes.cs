@@ -29,13 +29,16 @@ namespace KillerFamily.Sync
     {
         /// <param name="changed">What the row says that the state doesn't yet. The next pass reports it.</param>
         /// <param name="own">A few bytes that the app gets back with it, such as the row's number. They lie outside of the file, so nothing in them may say what it's about.</param>
-        public SyncTime(ItemName name, IReadOnlyList<PartChange> changed, byte[]? own = null) { Name = name; Changed = changed; Own = own ?? Array.Empty<byte>(); }
-        private SyncTime(ItemName name) : this(name, Array.Empty<PartChange>()) => IsGone = true;
+        /// <param name="step">Which of all the steps that <see cref="ISyncApp.Changes"/> still has to give out the change is in, from 1. Steps without a
+        /// time count too. Every step gets a later mark than the one before it, and that decides which device's time counts.</param>
+        public SyncTime(ItemName name, IReadOnlyList<PartChange> changed, byte[]? own = null, int step = 1) { Name = name; Changed = changed; Own = own ?? Array.Empty<byte>(); Step = Math.Max(1, step); }
+        private SyncTime(ItemName name, int step) : this(name, Array.Empty<PartChange>(), null, step) => IsGone = true;
         /// <summary>Somebody has just deleted it, and the state doesn't say so yet.</summary>
-        public static SyncTime Gone(ItemName name) => new SyncTime(name);
+        public static SyncTime Gone(ItemName name, int step = 1) => new SyncTime(name, step);
         public ItemName Name { get; }
         public IReadOnlyList<PartChange> Changed { get; }
         public byte[] Own { get; }
+        internal int Step { get; }
         internal bool IsGone { get; }
     }
 
@@ -118,7 +121,7 @@ namespace KillerFamily.Sync
                 var entry = store.Get(t.Name); var state = entry?.State ?? SyncItem.New(t.Name.Kind, t.Name.Id);
                 // With the mark that the next pass would give it. Nobody else ever sees this one. If this phone has never had a state for it
                 // and one arrives, somebody else has made the same thing, and that one counts (SyncBook.Joins).
-                long next = entry?.State == null ? SyncBook.Joined : Math.Max(count, state.HighestCount) + 1;
+                long next = entry?.State == null ? SyncBook.Joined : Math.Max(count, state.HighestCount) + t.Step;
                 if (t.IsGone) state = state.Delete(me, next); else if (t.Changed.Count > 0 && !state.InConflict) state = state.Write(me, next, t.Changed);
                 var here = state.Deleted && state.Gone.Count == 0 ? null : keys.TimesOf(state, isTime);
                 if (entry?.Held is { } held) { var its = keys.TimesOf(held, isTime); came[t.Name] = came.TryGetValue(t.Name, out var other) ? SyncItem.Merge(its, other) : its; }
