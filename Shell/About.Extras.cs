@@ -138,6 +138,12 @@ namespace KillerNotes.Shell
             WhatsNewActions.Margin = new Thickness(0, 0, 0, -top);
         }
 
+        /// <summary>The icon and the name in one piece have the card's whole width, with the description under
+        /// them. 98SE and a contrast theme keep the icon beside both. The piece has another size than the letters,
+        /// so this runs whenever one takes the other's place.</summary>
+        private void AboutMark_SizeChanged(object sender, SizeChangedEventArgs e) =>
+            AboutIcon.Visibility = AboutMark.HasPiece ? Visibility.Collapsed : Visibility.Visible;
+
         private void WhatsNewNotesClip_SizeChanged(object sender, SizeChangedEventArgs e) => ClipWhatsNewNotes();
 
         /// <summary>A Border's CornerRadius never clips its children, and the notes' ScrollViewer
