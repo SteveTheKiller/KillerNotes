@@ -33,6 +33,8 @@ namespace KillerNotes.Services
             Controls.DialogChrome.AppName = "KillerNotes";
             Controls.DialogChrome.WordmarkSplit = 6;
             Controls.DialogChrome.IconUri = new Uri("pack://application:,,,/Resources/kn-icon.ico");
+            // The icon and the name in one piece, in the title bar, the dialogs and the cards.
+            Controls.AppMark.Art = KillerFamily.Controls.WordmarkArt.Own;
         }
 
         /// <summary>

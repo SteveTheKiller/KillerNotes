@@ -74,6 +74,7 @@
     <Compile Include="**\*.cs" Exclude="bin\**;obj\**" />
     <!-- Shared with the Windows app, same file on disk. -->
     <Compile Include="..\Services\**\*.cs;..\Controls\**\*.cs;..\Shell\*.cs;..\Features\**\*.cs;..\Models\**\*.cs" Exclude="@(WpfEditor);@(WindowsOnly)" />
+    <Compile Include="..\Resources\WordmarkArt*.cs" />
     <Compile Include="..\Icons\*.cs" Exclude="..\Icons\PixelImage.cs" />
     <Compile Remove="@(EngineFile)" />
     <Compile Include="..\Screens\Settings.cs;..\Screens\OpenNote.cs;..\Screens\MarkdownView.cs;..\Screens\SketchShapes.cs;..\Screens\Take.cs;..\KillerNotes.Cli\Program.cs;..\App.McpPipe.cs;..\CrashLog.cs" />

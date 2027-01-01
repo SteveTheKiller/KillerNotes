@@ -314,15 +314,17 @@
             <!-- 98SE's note tabs, behind the strip (NoteTabs.RetroStrip.cs, UpdateRetroTitleTabs). -->
             <kn:RetroTabPainter x:Name="RetroTitlePaint" Grid.ColumnSpan="3"/>
 
-            <!-- App icon + wordmark ("Killer" in text color, "Notes" bold in the accent,
-                 soft dark shadow copy) - same layout as the KillerScan title bar -->
-            <StackPanel x:Name="LogoBar" Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
-                        RenderTransform="{DynamicResource TitleLogoTransform}"
-                        HorizontalAlignment="Left" Background="Transparent"
+            <!-- The icon and the name in one piece (Controls/AppMark.cs). The row in it is what 98SE and a
+                 contrast theme show: app icon + wordmark ("Killer" in text color, "Notes" bold in the
+                 accent, soft dark shadow copy). -->
+            <controls:AppMark x:Name="LogoBar" HorizontalAlignment="Left" Margin="{DynamicResource TitleLogoMargin}"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True"
                         PreviewMouseWheel="LogoBar_MouseWheel"
                         MouseLeftButtonDown="LogoBar_MouseLeftButtonDown"
                         ToolTip="{DynamicResource Str_TT_AppSize}">
+            <StackPanel controls:AppMark.Plain="True" Orientation="Horizontal" VerticalAlignment="Center"
+                        RenderTransform="{DynamicResource TitleLogoTransform}"
+                        HorizontalAlignment="Left" Background="Transparent">
                 <icons:AppIcon x:Name="TitleIcon"
                        Width="{DynamicResource MainTitleIconSize}" Height="{DynamicResource MainTitleIconSize}"
                        VerticalAlignment="Center" Margin="{DynamicResource MainTitleIconMargin}"
@@ -361,6 +363,7 @@
                     <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                 </Grid>
             </StackPanel>
+            </controls:AppMark>
 
             <!-- Canvas keeps the floating background outside the fixed caption row's layout clip. -->
             <Canvas x:Name="TitleSearchFlyoutHost" Grid.Column="1" Panel.ZIndex="9" Margin="8,0,0,0">
@@ -3146,20 +3149,25 @@
                                     <ColumnDefinition Width="Auto"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <icons:AppIcon Grid.Column="0" Source="pack://application:,,,/Resources/kn-icon.ico" Width="58" Height="58"
-                                       Margin="0,0,15,0" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="NearestNeighbor">
+                                <!-- The icon stands beside the text here, so each half of the piece has its own border. -->
+                                <controls:AppMark Grid.Column="0" Shows="Icon" Scale="1.9" Margin="0,0,15,0" VerticalAlignment="Center">
+                                <icons:AppIcon controls:AppMark.Plain="True" Source="pack://application:,,,/Resources/kn-icon.ico" Width="58" Height="58"
+                                       RenderOptions.BitmapScalingMode="NearestNeighbor">
                                     <icons:AppIcon.Effect>
                                         <DropShadowEffect Color="Black" BlurRadius="12" ShadowDepth="3" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>
                                     </icons:AppIcon.Effect>
                                 </icons:AppIcon>
+                                </controls:AppMark>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <Grid Margin="0,0,0,4" HorizontalAlignment="Left">
+                                    <controls:AppMark Shows="Words" Scale="1.3" Margin="0,0,0,4" HorizontalAlignment="Left">
+                                    <Grid controls:AppMark.Plain="True">
                                         <TextBlock FontFamily="{DynamicResource WordmarkFont}" Margin="1,2,0,0" IsHitTestVisible="False"
                                                    Opacity="{DynamicResource WordmarkShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="2"/></TextBlock.Effect><Run Text="Killer" FontSize="17.21" Foreground="#C0000000"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="25.85" Foreground="#C0000000"/></TextBlock>
                                         <TextBlock FontFamily="{DynamicResource WordmarkFont}" Margin="1,2,0,0" IsHitTestVisible="False"
                                                    Opacity="{DynamicResource WordmarkAccentShadowOpacity}"><TextBlock.Effect><BlurEffect Radius="3"/></TextBlock.Effect><Run Text="Killer" FontSize="17.21" Foreground="Transparent"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="25.85" Foreground="Black"/></TextBlock>
                                         <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}"><Run Text="Killer" FontSize="17.21" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="25.85" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                                     </Grid>
+                                    </controls:AppMark>
                                     <TextBlock FontSize="12" Foreground="{DynamicResource MutedTextBrush}" TextWrapping="Wrap"><Run Text="{DynamicResource Str_About_DescA}"/><Hyperlink NavigateUri="https://killertools.net" RequestNavigate="AboutLink_Navigate" Foreground="{DynamicResource PrimaryBrush}" TextDecorations="{DynamicResource LinkLine}">Killer Tools</Hyperlink><Run Text="{DynamicResource Str_About_DescB}"/></TextBlock>
                                 </StackPanel>
                             </Grid>
@@ -3334,8 +3342,9 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <StackPanel x:Name="WhatsNewLogo" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="{DynamicResource TitleLogoMargin}"
-                                        RenderTransform="{DynamicResource TitleLogoTransform}" IsHitTestVisible="False">
+                            <controls:AppMark x:Name="WhatsNewLogo" Grid.Column="0" Margin="{DynamicResource TitleLogoMargin}" IsHitTestVisible="False">
+                            <StackPanel controls:AppMark.Plain="True" Orientation="Horizontal" VerticalAlignment="Center"
+                                        RenderTransform="{DynamicResource TitleLogoTransform}">
                                 <icons:AppIcon Source="pack://application:,,,/Resources/kn-icon.ico"
                                        Width="{DynamicResource MainTitleIconSize}" Height="{DynamicResource MainTitleIconSize}"
                                        VerticalAlignment="Center" Margin="{DynamicResource MainTitleIconMargin}"
@@ -3356,6 +3365,7 @@
                                     <TextBlock theme:Bevel.Enabled="True" FontFamily="{DynamicResource WordmarkFont}" FontSize="{DynamicResource TitleWordmarkSize}"><Run Text="Killer" Foreground="{DynamicResource TextBrush}"/><Run FontFamily="{DynamicResource WordmarkAccentFont}" Text="Notes" FontSize="{DynamicResource TitleWordmarkBoldSize}" Foreground="{DynamicResource AccentLogo}"/></TextBlock>
                                 </Grid>
                             </StackPanel>
+                            </controls:AppMark>
                             <StackPanel x:Name="WhatsNewActions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                                 <!-- 24px tall, so it hangs 1px past 98SE's 22px row on both sides: squeezed into it, the label leaves the box's middle. -->
                                 <CheckBox x:Name="WhatsNewShowCheck" VerticalAlignment="Center" Margin="0,-1,12,-1" Padding="8,0,0,0"

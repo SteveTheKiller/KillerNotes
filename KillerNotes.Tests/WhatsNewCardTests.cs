@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
@@ -100,8 +101,20 @@ namespace KillerNotes.Tests
                 var titleIcon = (FrameworkElement)window.FindName("TitleIcon");
                 var titleLogo = (FrameworkElement)window.FindName("LogoBar");
                 var titleRow = (FrameworkElement)VisualTreeHelper.GetParent(titleLogo);
-                var cardIcon = (FrameworkElement)((Panel)logo).Children[0];
                 Rect t = Bounds(titleRow, window);
+                if (((KillerNotes.Controls.AppMark)logo).HasPiece)
+                {
+                    // The icon and the name are one piece, which hangs out of the row as far as its border goes.
+                    Rect mark = Bounds(logo, window), title = Bounds(titleLogo, window);
+                    Vector off = (mark.TopLeft - h.TopLeft) - (title.TopLeft - t.TopLeft);
+                    Assert.True(Math.Abs(off.X) <= 0.5 && Math.Abs(off.Y) <= 0.5, $"{theme}: the card's piece sits {off.X:0.#},{off.Y:0.#} off the title bar's.");
+                    Assert.Equal(title.Width, mark.Width, 1);
+                    double foot = h.Top + KillerFamily.Controls.WordmarkArt.Own.Whole.Height;
+                    Assert.True(n.Top >= foot, $"{theme}: the notes cover {foot - n.Top:0.#} of the piece's foot.");
+                    return;
+                }
+                var row = ((Panel)logo).Children.OfType<StackPanel>().Single();
+                var cardIcon = (FrameworkElement)row.Children[0];
                 Vector Offset(FrameworkElement e, Rect row) => Bounds(e, window).TopLeft - row.TopLeft;
                 foreach (var (mine, theirs, name) in new[] { (cardIcon, titleIcon, "icon"), (logo, titleLogo, "logo") })
                 {
@@ -124,7 +137,7 @@ namespace KillerNotes.Tests
                 var root = (FrameworkElement)window.Content;
                 var bitmap = new RenderTargetBitmap((int)root.ActualWidth, (int)root.ActualHeight, 96, 96, PixelFormats.Pbgra32);
                 bitmap.Render(root);
-                var wordmark = (Panel)((Panel)logo).Children[1];
+                var wordmark = (Panel)row.Children[1];
                 var word = (TextBlock)wordmark.Children[wordmark.Children.Count - 1];
                 var killer = (Run)word.Inlines.FirstInline;
                 Rect k0 = killer.ContentStart.GetCharacterRect(LogicalDirection.Forward), k1 = killer.ContentEnd.GetCharacterRect(LogicalDirection.Backward);
