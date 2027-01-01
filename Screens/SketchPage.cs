@@ -50,7 +50,7 @@ namespace KillerNotes.Screens
         internal SketchPage(AppView app, NotePane pane, NotePosition at = default, NoteNode? picture = null) : base(app)
         {
             (_pane, _at, _picture) = (pane, at, picture);
-            Board = new SketchBoard(K.P["PaneBrush"], K.P.Flat("CardBorderBrush"), K.P.Flat("PrimaryBrush")) { Ink = K.P.Color("TextBrush") };
+            Board = new SketchBoard(K.Pane.P["PaneBrush"], K.Pane.P.Flat("CardBorderBrush"), K.Pane.P.Flat("PrimaryBrush")) { Ink = K.Pane.P.Color("TextBrush") };
             Board.TextWanted += WriteText;
 
             _undo = K.IconButton("undo", W.Name("Sketch_Undo"), Board.Undo, 19, Small);

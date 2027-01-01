@@ -76,7 +76,7 @@ namespace KillerNotes.Screens.Tests
         }
 
         // The order of the Windows app's menu (Shell/ThemeFlyout.cs). The accents are only there while one of the
-        // eight themes that take them is in use.
+        // nine themes that take them is in use.
         [Fact]
         public async Task TheThemesAreInTheirOrderAndOnlyThoseWithAccentsShowThem()
         {
@@ -96,7 +96,7 @@ namespace KillerNotes.Screens.Tests
                     Dialogs.Theme(phone.App);
                     phone.Settle();
                     int accents = phone.App.GetVisualDescendants().OfType<Button>().Count(b => AccentNames(phone).Contains(AutomationProperties.GetName(b)));
-                    Assert.Equal((theme, Array.IndexOf(order, theme) < 7 || theme == "Sepulchre" ? 8 : 0), (theme, accents));
+                    Assert.Equal((theme, Array.IndexOf(order, theme) < 9 ? 8 : 0), (theme, accents));
                     if (theme is "Trash Polka" or "Decay") phone.Picture("60-order-" + theme.Replace(" ", ""));
                 }
             }, Width, Height);

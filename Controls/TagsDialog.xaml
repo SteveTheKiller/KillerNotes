@@ -4,6 +4,7 @@
 <Window x:Class="KillerNotes.Controls.TagsDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theming="clr-namespace:KillerFamily.Theming"
         xmlns:local="clr-namespace:KillerNotes.Controls"
         Title="KillerNotes"
         TextOptions.TextFormattingMode="Display"
@@ -39,7 +40,7 @@
                          corners from the theme rather than a hardcoded 4, and the crossed sunken
                          bevel so it reads as recessed into the card. Bevels are siblings in the
                          Grid, never children of the bordered element. -->
-                    <Grid>
+                    <Grid theming:PaneColors.On="Pane">
                     <!-- Elevation shadow on a childless sibling BEHIND the pane (family rule).
                          PaneShadowEffect, NEVER the keyed PaneShadow: its dynamic opacity does
                          not resolve reliably inside a shared Freezable and it cast a

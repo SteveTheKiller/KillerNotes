@@ -78,7 +78,7 @@ namespace KillerNotes.Screens.Tests
         [InlineData("98SE", "#A81C1C")]
         [InlineData("Black", "#E04444")]
         [InlineData("TrashPolka", "#E04444")]
-        [InlineData("Mourning", "#FF8A8A")]
+        [InlineData("Mourning", "#FFA4A3")]
         public async Task TheAnswerThatDeletesIsRed(string theme, string icon)
         {
             long id = Start(theme);

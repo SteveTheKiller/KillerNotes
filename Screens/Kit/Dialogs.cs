@@ -282,9 +282,9 @@ namespace KillerNotes.Screens
                     bool chosen = accent == k.P.Accent;
                     string name = w[Kit.AccentWord + accent];
                     // Each shows its accent the way a selection does. Bruised selects in a cream that is nearly the same in every
-                    // color, so there it shows the color itself, shaded as a selection is.
+                    // color, and Mourning in a second color. So there it shows the color itself, shaded as a selection is.
                     var look = new Palette(k.P.Theme, accent);
-                    var face = k.P.Theme == "Bruised" ? Shaded(look.Color("SelectionAccent")) : look["SelectionBg"];
+                    var face = k.P.Theme switch { "Bruised" => Shaded(look.Color("SelectionAccent")), "Mourning" => Shaded(look.Color("TableHeadPaperBrush")), _ => look["SelectionBg"] };
                     var ring = chosen ? k.P.Flat("TextBrush") : null;
                     var pill = k.Button(classic ? new Control() : new ColorPiece(face, pills.Children.Count, ring), chosen ? k.Chosen(name) : name, () => Again(k.P.Theme, accent), 42);
                     (pill.HorizontalAlignment, pill.VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);

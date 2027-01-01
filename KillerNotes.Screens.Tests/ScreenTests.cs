@@ -953,7 +953,7 @@ namespace KillerNotes.Screens.Tests
 
         [Theory]
         [InlineData("TrashPolka", "#D7263D", "#FFFFFF")]
-        [InlineData("Mourning", "#FFB199", "#1E1F22")]
+        [InlineData("Mourning", "#FFB199", "#211C2B")]
         public async Task TheOpenNoteIsFilledInTheListAsInTheWindowsApp(string theme, string fill, string text)
         {
             Remember(Fill());

@@ -136,7 +136,7 @@ namespace KillerNotes.Controls.Sketch
         /// definition the color that reads on the current surface - black on 98SE and Light,
         /// near-white on the dark palettes.</summary>
         private static Color DefaultPen =>
-            Application.Current?.TryFindResource("TextBrush") is SolidColorBrush b ? b.Color : Colors.Black;
+            KillerFamily.Theming.PaneColors.Find("TextBrush") is SolidColorBrush b ? b.Color : Colors.Black;
         private const double EraseRadius = 11;
 
         // Not Resources[key]: on Linux that leaves out the merged dictionaries, where the theme lives.

@@ -20,24 +20,32 @@ namespace KillerNotes.Screens
 
         private readonly Dictionary<string, IImmutableBrush> _brushes = [];
 
-        internal Palette(string theme, string accent)
+        internal Palette(string theme, string accent) : this(theme, accent, false) { }
+
+        private Palette(string theme, string accent, bool isPane)
         {
             Theme = Themes.Contains(theme) ? theme : "Black";
             Read("Themes/" + Theme + ".xaml");
             Accent = HasAccents(Theme) && Accents.Contains(accent) ? accent : BuiltInAccent(Theme);
-            if (HasAccents(Theme)) Read($"Accents/{Theme}/{Accent}.xaml");   // the built-in accent has no file of its own
+            if (HasAccents(Theme)) Read($"{(isPane ? "Panes" : "Accents")}/{Theme}/{Accent}.xaml");   // the built-in accent has no file of its own
         }
 
         internal string Theme { get; }
         internal string Accent { get; }
 
+        /// <summary>The colors of everything on a pane, the app's main page. A theme whose panes have colors of their own says so
+        /// in the file of its accent, and every other one has the same colors there.</summary>
+        internal Palette Pane => _pane ??= _hasPane ? new(Theme, Accent, true) : this;
+        private Palette? _pane;
+        private bool _hasPane;
+
         /// <summary>How strong the film grain is. 98SE has none, and Black only its bright specks.</summary>
         internal double GrainOpacity { get; private set; }
         internal bool GrainHighlightsOnly { get; private set; }
 
-        internal static bool HasAccents(string theme) => theme is "Dark" or "Light" or "Black" or "98SE" or "TrashPolka" or "Exposure" or "Bruised" or "Sepulchre";
+        internal static bool HasAccents(string theme) => theme is "Dark" or "Light" or "Black" or "98SE" or "TrashPolka" or "Exposure" or "Bruised" or "Sepulchre" or "Mourning";
 
-        private static string BuiltInAccent(string theme) => theme switch { "TrashPolka" or "Bruised" => "Red", "Exposure" => "Orange", "Sepulchre" => "Teal", _ => "Green" };
+        private static string BuiltInAccent(string theme) => theme switch { "TrashPolka" or "Bruised" => "Red", "Exposure" => "Orange", "Sepulchre" => "Teal", "Mourning" => "Purple", _ => "Green" };
 
         /// <summary>What the Windows app starts with before anything is chosen (Services/AppTheme.cs).</summary>
         internal static string FirstAccent(string theme) => theme switch { "Black" => "Purple", "98SE" => "Blue", _ => BuiltInAccent(theme) };
@@ -165,6 +173,9 @@ namespace KillerNotes.Screens
                         break;
                     case "Double" when key == "GrainOpacity":
                         GrainOpacity = double.Parse(element.Value, CultureInfo.InvariantCulture);
+                        break;
+                    case "Boolean" when key == "PaneColors":
+                        _hasPane = bool.Parse(element.Value);
                         break;
                     case "Boolean" when key == "GrainHighlightsOnly":
                         GrainHighlightsOnly = bool.Parse(element.Value);

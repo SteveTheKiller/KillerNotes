@@ -138,10 +138,10 @@ namespace KillerNotes.Screens
         private void Build()
         {
             FontFamily = Kit.Sans;
-            Foreground = Kit.P.Flat("TextBrush");
-            Background = Kit.HasInk ? Kit.Ground("PaneBrush") : Kit.P.Flat("PaneBrush");
+            Foreground = Kit.Pane.P.Flat("TextBrush");
+            Background = Kit.HasInk ? Kit.Ground("PaneBrush") : Kit.Pane.P.Flat("PaneBrush");
             _grain.Children.Clear();
-            _grain.Children.Add(new Grain(Kit.P));
+            _grain.Children.Add(new Grain(Kit.Pane.P));
             FlowDirection = Kit.W.IsRightToLeft ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
             if (Application.Current is { } app) app.RequestedThemeVariant = Kit.P.IsDark ? ThemeVariant.Dark : ThemeVariant.Light;
             Note.Build();

@@ -412,8 +412,8 @@ namespace KillerNotes.Shell
 #if !NET48
             var surface = Editor.Surface;
             if (!FindIsOpen) { surface.SetMarks([], -1); return; }
-            if (TryFindResource("FindMatchBrush") is Brush match) surface.MarkBrush = match;
-            if (TryFindResource("FindCurrentMatchBrush") is Brush current) surface.CurrentMarkBrush = current;
+            if (KillerFamily.Theming.PaneColors.Find("FindMatchBrush") is Brush match) surface.MarkBrush = match;
+            if (KillerFamily.Theming.PaneColors.Find("FindCurrentMatchBrush") is Brush current) surface.CurrentMarkBrush = current;
             surface.SetMarks(FindHits.Select(h => (Editor.Engine.AtFlat(h.Start), Editor.Engine.AtFlat(h.Start + h.Length))), FindCurrentIndex);
 #else
             var layer = AdornerLayer.GetAdornerLayer(Editor);

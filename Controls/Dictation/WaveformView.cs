@@ -132,8 +132,8 @@ namespace KillerNotes.Controls.Dictation
         {
             // The accent, falling back to something visible rather than nothing if a palette is
             // mid-swap. Resolved per render so a live theme change is picked up without rewiring.
-            if (Application.Current?.TryFindResource("OutlineBtnBrush") is Brush b) return b;
-            if (Application.Current?.TryFindResource("PrimaryBrush") is Brush p) return p;
+            if (KillerFamily.Theming.PaneColors.Find("OutlineBtnBrush") is Brush b) return b;
+            if (KillerFamily.Theming.PaneColors.Find("PrimaryBrush") is Brush p) return p;
             return Brushes.Gray;
         }
 
@@ -160,13 +160,13 @@ namespace KillerNotes.Controls.Dictation
                 b.Freeze();
                 return b;
             }
-            if (Application.Current?.TryFindResource("PrimaryBrush") is Brush p) return p;
+            if (KillerFamily.Theming.PaneColors.Find("PrimaryBrush") is Brush p) return p;
             return Ink();
         }
 
         private Brush Rule()
         {
-            if (Application.Current?.TryFindResource("MutedTextBrush") is Brush b) return b;
+            if (KillerFamily.Theming.PaneColors.Find("MutedTextBrush") is Brush b) return b;
             return Brushes.Gray;
         }
 

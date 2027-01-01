@@ -81,8 +81,8 @@ namespace KillerNotes.Services
             // contract so its KillerShell defaults for the same names do not apply here.
             ThemeManager.Mirror(d, "BarEdgeBrush", "PaneBorderBrush");
             // The search field and the dialogs' text boxes take the darkest tone, SurfaceBrush, unless a theme states it.
-            // Light's are the family's pale field, the same as its other text boxes and drop-downs.
-            ThemeManager.Mirror(d, "SearchFieldBrush", theme == Theme.Light ? "TextFieldBrush" : "SurfaceBrush");
+            // A light theme's are the family's pale field, the same as its other text boxes and drop-downs.
+            ThemeManager.Mirror(d, "SearchFieldBrush", d["MarkerBrush"] is SolidColorBrush ? "TextFieldBrush" : "SurfaceBrush");
             // The note counts and the lock's circle: the pane color, not a gray button's lighter fill, so
             // their dim text stays readable. 98SE's pane is white here, so its chip is button-face gray.
             ThemeManager.Mirror(d, "ChipBrush", theme == Theme.SE98 ? "SurfaceBrush" : "PaneBrush");
@@ -137,7 +137,7 @@ namespace KillerNotes.Services
             d["CountCorners"] = new CornerRadius(theme == Theme.SE98 ? 7 : 0);
             if (theme != Theme.SE98)
             {
-                d["PlainStrokeBrush"] = theme == Theme.Light ? d["ChromeTextBrush"]
+                d["PlainStrokeBrush"] = d["MarkerBrush"] is SolidColorBrush ? d["ChromeTextBrush"]
                     : d["OutlinedButtons"] is not true && d["SecondaryGrayBrush"] is SolidColorBrush gray ? gray : Frozen(PlainGray(d));
                 d["TitleGroundBrush"] = d["ContentPaneBrush"] is SolidColorBrush { Color.A: < 255 } ? d["BackgroundBrush"] : d["ContentPaneBrush"];
             }

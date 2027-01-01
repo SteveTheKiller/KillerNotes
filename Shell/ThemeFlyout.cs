@@ -35,6 +35,8 @@ namespace KillerNotes.Shell
         [(Accent.Red,"#75090D"),(Accent.Orange,"#8A2D0B"), (Accent.Yellow, "#7C4906"),(Accent.Green,"#0F4C23"),(Accent.Teal,"#075156"),(Accent.Blue,"#0B366E"),(Accent.Purple,"#511D67"), (Accent.Magenta, "#720E3C")];
         private static readonly (Accent Accent, string Color)[] BruisedStripColors =
         [(Accent.Red,"#CC1A2B"),(Accent.Orange,"#E3701D"), (Accent.Yellow, "#EDD22E"),(Accent.Green,"#138A42"),(Accent.Teal,"#1A8888"),(Accent.Blue,"#1A7DB0"),(Accent.Purple,"#991FE8"), (Accent.Magenta, "#C63288")];
+        private static readonly (Accent Accent, string Color)[] MourningStripColors =
+        [(Accent.Red, "#D197A1"), (Accent.Orange, "#DBA682"), (Accent.Yellow, "#DBCD88"), (Accent.Green, "#9CB999"), (Accent.Teal, "#99CEC2"), (Accent.Blue, "#9EC5E1"), (Accent.Purple, "#AEA3C3"), (Accent.Magenta, "#C89EC3")];
         private static readonly (Accent Accent, string Color)[] SepulchreStripColors =
         [(Accent.Red,"#8F5654"),(Accent.Orange,"#9D5113"), (Accent.Yellow, "#EDD14D"),(Accent.Green,"#507153"),(Accent.Teal,"#487074"),(Accent.Blue,"#4E6A8F"),(Accent.Purple,"#6E5F8C"), (Accent.Magenta, "#865772")];
         private readonly Dictionary<Theme, RadioButton> _themeRadios = [];
@@ -366,6 +368,7 @@ namespace KillerNotes.Shell
             Theme.TrashPolka => TrashPolkaStripColors,
             Theme.Exposure => ExposureStripColors,
             Theme.Bruised => BruisedStripColors,
+            Theme.Mourning => MourningStripColors,
             Theme.Sepulchre => SepulchreStripColors,
             _ => DarkStripColors,
         };
@@ -386,9 +389,9 @@ namespace KillerNotes.Shell
                 {
                     Source = new Uri($"/KillerNotes;component/{path}", UriKind.Relative)
                 };
-                // Bruised selects in a cream that is the same in most of its colors, so there a pill shows the color itself,
+                // Bruised selects in a cream that is the same in most of its colors, and Mourning in a second color. So there a pill shows the color itself,
                 // shaded as a selection is.
-                if (family == Theme.Bruised && palette["SelectionAccent"] is SolidColorBrush { Color: var own })
+                if ((family == Theme.Bruised ? palette["SelectionAccent"] : family == Theme.Mourning ? palette["TableHeadPaperBrush"] : null) is SolidColorBrush { Color: var own })
                 {
                     var shaded = new LinearGradientBrush { StartPoint = GradientPoint.At(0, 0), EndPoint = GradientPoint.At(0, 1) };
                     shaded.GradientStops.Add(new GradientStop(own, 0));

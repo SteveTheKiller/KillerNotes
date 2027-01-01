@@ -52,7 +52,7 @@ namespace KillerNotes.Screens
             AddHandler(PointerPressedEvent, (_, _) => EndFade(), Avalonia.Interactivity.RoutingStrategies.Tunnel);
         }
 
-        private Kit K => _app.Kit;
+        private Kit K => _app.Kit.Pane;   // the note lies on the pane
         private Words W => _app.Kit.W;
 
         internal OpenNote? Current { get; private set; }

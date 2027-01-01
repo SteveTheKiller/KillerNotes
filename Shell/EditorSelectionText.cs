@@ -80,7 +80,7 @@ namespace KillerNotes.Shell
         {
             // Theme gate: the EXPLICIT opt-in key, never brush existence (see the class comment).
             if (Application.Current?.TryFindResource("EditorSelectionOverlay") is not true) return;
-            if (Application.Current?.TryFindResource("TextSelectionTextBrush") is not Brush brush) return;
+            if (KillerFamily.Theming.PaneColors.Find("TextSelectionTextBrush") is not Brush brush) return;
             var sel = _rtb.Selection;
             if (sel == null || sel.IsEmpty || !_rtb.IsLoaded) return;
 
@@ -104,7 +104,7 @@ namespace KillerNotes.Shell
             // SelectionOpacity 1.0 a selected image was an unreadable solid block (reported
             // 2026-08-08); with the wash translucent the image shows through tinted while TEXT
             // keeps the solid era block because this fill covers the wash wherever glyphs live.
-            Brush? fill = Application.Current.TryFindResource("TextSelectionBrush") as Brush;
+            Brush? fill = KillerFamily.Theming.PaneColors.Find("TextSelectionBrush") as Brush;
 
             // Line by line, because a wrapped run needs one draw per visual line.
             var lineStart = start;

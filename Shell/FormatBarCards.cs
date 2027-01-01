@@ -52,14 +52,14 @@ namespace KillerNotes.Shell
         {
             NoteCards.Prepare(ColorPopup);
             var selection = Editor.Selection;
-            Color? textColor = (TryFindResource("TextBrush") as SolidColorBrush)?.Color;
+            Color? textColor = (KillerFamily.Theming.PaneColors.Find("TextBrush") as SolidColorBrush)?.Color;
             string? fg = selection.GetPropertyValue(TextElement.ForegroundProperty) is SolidColorBrush f
                 ? (f.Color == textColor ? "" : SwatchRow.Hex(f.Color)) : null;
             object? back = selection.GetPropertyValue(TextElement.BackgroundProperty);
             string? bg = back == null ? "" : back is SolidColorBrush b ? SwatchRow.Hex(b.Color) : null;
 
             // Text: Auto, the accent, the fixed colors, then the picker.
-            Color accent = (TryFindResource("PrimaryBrush") as SolidColorBrush)?.Color ?? Colors.MediumPurple;
+            Color accent = (KillerFamily.Theming.PaneColors.Find("PrimaryBrush") as SolidColorBrush)?.Color ?? Colors.MediumPurple;
             var text = new SwatchRow { NoneName = Loc("Str_TT_Auto"), PickerName = Loc("Str_TT_MoreColors") };
             text.Show(TextSwatches.Prepend(accent), fg);
             NameSwatches(text);

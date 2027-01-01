@@ -288,7 +288,7 @@ namespace KillerNotes.Controls
                     Path = path,
                     Name = NoteStore.GroupNameOf(path),
                     Count = counts.TryGetValue(path, out int c) ? c : 0,
-                    GlyphBrush = BrushOf(color) ?? TryFindResource("PrimaryBrush") as Brush,
+                    GlyphBrush = BrushOf(color) ?? KillerFamily.Theming.PaneColors.Find("PrimaryBrush") as Brush,
                     ColorMarkerBrush = BrushOf(color),
                     IsExpanded = firstLoad || open.Contains(path),
                 };
@@ -302,7 +302,7 @@ namespace KillerNotes.Controls
             }
 
             _roots.Clear();
-            var dim = TryFindResource("DimTextBrush") as Brush;
+            var dim = KillerFamily.Theming.PaneColors.Find("DimTextBrush") as Brush;
             _roots.Add(new GroupNode { Kind = GroupNode.NodeKind.AllNotes, Name = _host.Loc("Str_Mgr_AllNotes"),
                 Count = _notes.Count, Glyph = "\uE8A9", GlyphBrush = dim });
             _roots.Add(new GroupNode { Kind = GroupNode.NodeKind.NoGroup, Name = _host.Loc("Str_Mgr_NoGroup"),

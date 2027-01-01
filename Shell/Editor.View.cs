@@ -275,7 +275,7 @@ namespace KillerNotes.Shell
         {
             ColorPopup.IsOpen = false;
             var cur = (Editor.Selection.GetPropertyValue(TextElement.ForegroundProperty) as SolidColorBrush)?.Color
-                      ?? (TryFindResource("TextBrush") as SolidColorBrush)?.Color ?? Colors.White;
+                      ?? (KillerFamily.Theming.PaneColors.Find("TextBrush") as SolidColorBrush)?.Color ?? Colors.White;
             var dlg = new ColorPickerDialog(this, cur);
             // Confirmed, not ShowDialog() == true: the close fade nulls DialogResult
             // (ColorPickerDialog.Confirmed doc).

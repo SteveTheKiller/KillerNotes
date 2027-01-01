@@ -91,9 +91,11 @@ namespace KillerNotes.Screens
             _edges.SetValue(RaisedEdges.FillProperty, fill);
         }
 
-        /// <summary>Comes after the edge and the corners are set. A card has light of its own in a theme with a film.</summary>
+        /// <summary>Comes after the edge and the corners are set. A card has light of its own in a theme with a film. Words without
+        /// a color of their own get the one that belongs to this ground.</summary>
         internal void Cover(Palette palette, bool card = false)
         {
+            A.Controls.Documents.TextElement.SetForeground(this, palette.Flat("TextBrush"));
             if (_grain != null) VisualChildren.Remove(_grain);
             VisualChildren.Insert(0, _grain = new Grain(palette, Math.Max(0, CornerRadius.TopLeft - BorderThickness.Left), card));
         }

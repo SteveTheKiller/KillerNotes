@@ -7,6 +7,7 @@
 <Window x:Class="KillerNotes.Controls.GroupManagerWindow" x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theming="clr-namespace:KillerFamily.Theming"
         xmlns:local="clr-namespace:KillerNotes.Controls"
         xmlns:fam="clr-namespace:KillerFamily.Controls"
         Title="{DynamicResource Str_Mgr_Title}"
@@ -74,7 +75,7 @@
 
                 <!-- Groups. "All notes" and "No group" sit above the real tree; dropping a group on
                      either moves it to the top level, dropping notes on "No group" ungroups them. -->
-                <Border Grid.Column="0" local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
+                <Border theming:PaneColors.On="Pane" Grid.Column="0" local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                         CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource PaneBrush}">
                   <Grid>
                     <!-- Grain on the pane, under its rows, which can be clicked and have none. -->
@@ -191,7 +192,7 @@
 
                 <!-- Notes in the selected group: a header row of sort buttons over a list whose rows
                      share its columns. Multi-select with Ctrl and Shift, then drag onto a group. -->
-                <Border Grid.Column="2" local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
+                <Border theming:PaneColors.On="Pane" Grid.Column="2" local:PaneEdge.Line="{DynamicResource PaneBorderBrush}" BorderThickness="1"
                         CornerRadius="{DynamicResource ControlCornerRadius}" Background="{DynamicResource PaneBrush}">
                   <Grid>
                     <!-- Under the rows and the headings, as on the groups. -->

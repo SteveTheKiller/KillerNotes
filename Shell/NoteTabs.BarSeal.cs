@@ -243,6 +243,7 @@ namespace KillerNotes.Shell
             if (_joinFaceDocked != docked)
             {
                 _joinFaceDocked = docked;
+                KillerFamily.Theming.PaneColors.SetOn(TabJoinFace, docked ? null : "Pane");
                 TabJoinFace.SetResourceReference(Border.BackgroundProperty, docked ? "BgFlyout" : "ContentPaneBrush");
             }
             double height = bottom - top;

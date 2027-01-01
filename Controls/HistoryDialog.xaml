@@ -4,6 +4,7 @@
 <Window x:Class="KillerNotes.Controls.HistoryDialog" x:ClassModifier="internal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theming="clr-namespace:KillerFamily.Theming"
         xmlns:local="clr-namespace:KillerNotes.Controls"
         Title="KillerNotes"
         TextOptions.TextFormattingMode="Display"
@@ -43,7 +44,7 @@
                     <!-- Versions list: a CLIENT AREA, same treatment as the Databases and Tags
                          lists. Bevels are siblings in the Grid, never children of the bordered
                          element; the grain lies on the pane, under the rows, which can be clicked. -->
-                    <Grid Grid.Column="0">
+                    <Grid theming:PaneColors.On="Pane" Grid.Column="0">
                         <Border IsHitTestVisible="False" Background="{DynamicResource PaneBrush}"
                                 CornerRadius="{DynamicResource ControlCornerRadius}"
                                 Effect="{DynamicResource PaneShadowEffect}"/>
@@ -98,7 +99,7 @@
 
                     <!-- Preview: the selected version, read-only, in the live theme's colors.
                          Same client-area chrome as the list. -->
-                    <Grid Grid.Column="2">
+                    <Grid theming:PaneColors.On="Pane" Grid.Column="2">
                         <Border IsHitTestVisible="False" Background="{DynamicResource PaneBrush}"
                                 CornerRadius="{DynamicResource ControlCornerRadius}"
                                 Effect="{DynamicResource PaneShadowEffect}"/>

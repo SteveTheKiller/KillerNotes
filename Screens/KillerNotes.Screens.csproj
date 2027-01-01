@@ -98,6 +98,7 @@
   <ItemGroup>
     <EmbeddedResource Include="..\Themes\*.xaml" LogicalName="Themes/%(Filename).xaml" />
     <EmbeddedResource Include="..\Themes\Accents\**\*.xaml" LogicalName="Accents/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename).xaml" />
+    <EmbeddedResource Include="..\Themes\Panes\**\*.xaml" LogicalName="Panes/$([System.String]::Copy('%(RecursiveDir)').Replace('\','/'))%(Filename).xaml" />
     <EmbeddedResource Include="..\Strings\*.xaml" LogicalName="Strings/%(Filename).xaml" />
     <EmbeddedResource Include="Strings\*.xaml" LogicalName="PhoneStrings/%(Filename).xaml" />
   </ItemGroup>

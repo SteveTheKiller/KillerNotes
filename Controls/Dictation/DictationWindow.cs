@@ -529,6 +529,7 @@ namespace KillerNotes.Controls.Dictation
         private Grid Sunken(FrameworkElement pane, Thickness margin)
         {
             var host = new Grid { Margin = margin };
+            KillerFamily.Theming.PaneColors.SetOn(host, "Pane");
             // The elevation shadow rides a CHILDLESS sibling behind the pane, never the pane
             // itself: an Effect rasterises everything inside it and text loses ClearType (the
             // family rule). Both pads' inner panes cast the same shadow the main window's

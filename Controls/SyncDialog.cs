@@ -548,7 +548,7 @@ namespace KillerNotes.Controls
         /// <summary>The list as every pane is drawn: its shadow behind it, its grain under what lies on it, and the bevels.</summary>
         private static Grid Pane(UIElement inside)
         {
-            var pane = new Grid(); Border Layer(string? face, string? edge, object thickness, string corner = "ControlCornerRadius")
+            var pane = new Grid(); KillerFamily.Theming.PaneColors.SetOn(pane, "Pane"); Border Layer(string? face, string? edge, object thickness, string corner = "ControlCornerRadius")
             {
                 var layer = new Border(); if (face != null) layer.SetResourceReference(Border.BackgroundProperty, face); if (edge != null) layer.SetResourceReference(edge == "PaneBorderBrush" ? PaneEdge.LineProperty : Border.BorderBrushProperty, edge);
                 if (thickness is double all) layer.BorderThickness = new Thickness(all); else layer.SetResourceReference(Border.BorderThicknessProperty, thickness); if (corner != "") layer.SetResourceReference(Border.CornerRadiusProperty, corner); pane.Children.Add(layer); return layer;

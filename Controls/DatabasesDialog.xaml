@@ -4,6 +4,7 @@
 <Window x:Class="KillerNotes.Controls.DatabasesDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:theming="clr-namespace:KillerFamily.Theming"
         xmlns:local="clr-namespace:KillerNotes.Controls"
         xmlns:fam="clr-namespace:KillerFamily.Controls"
         Title="KillerNotes"
@@ -42,7 +43,7 @@
                          hardcoded 4, and the crossed sunken bevel so it reads as recessed into the
                          card like every other list and field in the app. The bevels are siblings in
                          the Grid below, never children of the bordered element. -->
-                    <Grid>
+                    <Grid theming:PaneColors.On="Pane">
                     <!-- Elevation shadow on a childless sibling BEHIND the pane (family rule).
                          PaneShadowEffect, NEVER the keyed PaneShadow - see TagsDialog's note
                          (full-strength shadow on 98SE otherwise; the theme-built effect is

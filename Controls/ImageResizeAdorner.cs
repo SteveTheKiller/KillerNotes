@@ -83,7 +83,7 @@ namespace KillerNotes.Controls
 
         protected override void OnRender(DrawingContext dc)
         {
-            var accent = Application.Current.TryFindResource("PrimaryBrush") as Brush
+            var accent = KillerFamily.Theming.PaneColors.Find("PrimaryBrush") as Brush
                          ?? Brushes.MediumPurple;
             dc.DrawRectangle(null, new Pen(accent, 1.5), PreviewBox());
             foreach (var c in Corners())

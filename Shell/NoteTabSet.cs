@@ -50,7 +50,7 @@ namespace KillerNotes.Shell
         public Brush? StrokeLetters => System.Windows.SystemParameters.HighContrast ? System.Windows.SystemColors.WindowTextBrush
             : TitleBrush is SolidColorBrush own ? Stroke(own).Dark ? Controls.NameOnStroke.Dark : Controls.NameOnStroke.Light : null;
         private static (Color Color, bool Dark) Stroke(SolidColorBrush own) =>
-            Controls.NameOnStroke.Shade(own.Color, System.Windows.Application.Current?.TryFindResource("TitleGroundBrush") as Brush);
+            Controls.NameOnStroke.Shade(own.Color, KillerFamily.Theming.PaneColors.Find("TitleGroundBrush") as Brush);
 
         private bool _isMarkdown;
         public bool IsMarkdown { get => _isMarkdown; internal set { if (_isMarkdown == value) return; _isMarkdown = value; Notify(); } }

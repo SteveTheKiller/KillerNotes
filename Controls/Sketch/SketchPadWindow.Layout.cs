@@ -496,6 +496,7 @@ namespace KillerNotes.Controls.Sketch
             _frameShadow.SetResourceReference(Border.BorderThicknessProperty, "AboutPanelBorderThickness");
 
             var frameHost = new Grid();
+            KillerFamily.Theming.PaneColors.SetOn(frameHost, "Pane");
             frameHost.Children.Add(_frameShadow);
             frameHost.Children.Add(frame);
 

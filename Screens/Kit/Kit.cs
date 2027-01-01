@@ -126,6 +126,11 @@ namespace KillerNotes.Screens
         internal Palette P { get; } = palette;
         internal Words W { get; } = words;
 
+        /// <summary>What makes the controls on a pane, the app's main page. It is this one, except in a theme whose panes have
+        /// colors of their own.</summary>
+        internal Kit Pane => _pane ??= ReferenceEquals(P.Pane, P) ? this : new(P.Pane, W, ink) { Failed = Failed, Told = Told };
+        private Kit? _pane;
+
         /// <summary>What a page, the panel or a card stands on: the theme's color, with its ink if it has any.</summary>
         internal IBrush Ground(string name) => ink?[name] ?? P[name];
         internal bool HasInk => ink != null;

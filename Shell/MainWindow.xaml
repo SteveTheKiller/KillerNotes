@@ -2040,7 +2040,7 @@
                      or center-parked, position persisted), and minimizes to a grip-dots peek
                      strip - chevron, F6, or double-click the grip/peek (FormatBar.cs) -->
                 <kn:FormatBarDock.Bar>
-                <Border x:Name="FormatBar"
+                <Border theme:PaneColors.On="Window" x:Name="FormatBar"
                         VerticalAlignment="Top" HorizontalAlignment="Right" Margin="0,0,8,0"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True"
                         Background="{DynamicResource BgFlyout}"
@@ -2455,7 +2455,7 @@
                          preview reads as chrome beside the paper rather than as more paper. Its
                          outer corners follow the pane (Preview.cs ApplyPreviewCorners). -->
                     <!-- -3 top: up to the title's rule (its 3px bottom margin), not stopping below it. -->
-                    <Border x:Name="PreviewPane" Grid.Column="3" Visibility="Collapsed"
+                    <Border theme:PaneColors.On="Window" x:Name="PreviewPane" Grid.Column="3" Visibility="Collapsed"
                             Background="{DynamicResource SidePaneBrush}"
                             controls:ThemeMotif.Part="Chrome" controls:ThemeMotif.BaseBrush="SidePaneBrush" controls:ThemeMotif.Preview="True"
                             BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1,0,0,0"
@@ -2475,7 +2475,7 @@
                     <!-- The open note's headings, one row per heading indented by level; a click
                          scrolls the editor there. Same pane treatment as the preview beside it.
                          Rows are built in code (RefreshOutline) with the OutlineRow style below. -->
-                    <Border x:Name="OutlinePane" Grid.Column="4" Visibility="Collapsed"
+                    <Border theme:PaneColors.On="Window" x:Name="OutlinePane" Grid.Column="4" Visibility="Collapsed"
                             Background="{DynamicResource SidePaneBrush}"
                             controls:ThemeMotif.Part="Chrome" controls:ThemeMotif.BaseBrush="SidePaneBrush"
                             BorderBrush="{DynamicResource PaneBorderBrush}" BorderThickness="1,0,0,0"
@@ -2593,11 +2593,11 @@
                              chips: a DropShadowEffect rasterises everything inside it and the
                              text would lose ClearType (the rule the About card locks). Aimed up
                              and left, the strip's only free edges - see CornerShadowEffect. -->
-                        <Border CornerRadius="{DynamicResource MentionsCornerRadius}"
+                        <Border theme:PaneColors.On="Window" CornerRadius="{DynamicResource MentionsCornerRadius}"
                                 Visibility="{Binding Visibility, ElementName=BacklinkBar}"
                                 Background="{DynamicResource BgFlyout}"
                                 Effect="{DynamicResource CornerShadowEffect}"/>
-                <Border x:Name="BacklinkBar" Visibility="Collapsed"
+                <Border theme:PaneColors.On="Window" x:Name="BacklinkBar" Visibility="Collapsed"
                         HorizontalAlignment="Right" VerticalAlignment="Bottom"
                         Background="{DynamicResource BgFlyout}"
                         controls:ThemeMotif.Part="Popup" controls:ThemeMotif.BaseBrush="BgFlyout"
@@ -2657,7 +2657,7 @@
                      ZIndex 40 puts it above the FormatBar's 30 - Ctrl+F must never come up
                      underneath the format toolbar.
                      Collapsed at Opacity 0 until Ctrl+F fades it in (FindBar.cs). -->
-                <Border x:Name="FindBar" Grid.Row="1" Panel.ZIndex="40"
+                <Border theme:PaneColors.On="Window" x:Name="FindBar" Grid.Row="1" Panel.ZIndex="40"
                         Visibility="Collapsed" Opacity="0"
                         HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0"
                         Background="{DynamicResource BgFlyout}"
@@ -3200,7 +3200,7 @@
 
                             <!-- Info panel - context-menu fill and grain, lifted above the card. Named:
                                  the header binds its width to this panel (see above). -->
-                            <Grid x:Name="AboutInfoGrid">
+                            <Grid theme:PaneColors.On="Pane" x:Name="AboutInfoGrid">
                                 <Border Background="{DynamicResource PaneBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False">
                                     <Border.Effect>
                                         <DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>
@@ -3411,7 +3411,7 @@
                         <!-- The notes pane: 4px in from the card, with the About info panel's fill, shadow,
                              grain and pane bevels. Its top margin (About.Extras.cs) leaves the gap above the
                              header's icon below it too. -->
-                        <Grid x:Name="WhatsNewNotes" Grid.Row="2" Margin="4,0,4,4">
+                        <Grid theme:PaneColors.On="Pane" x:Name="WhatsNewNotes" Grid.Row="2" Margin="4,0,4,4">
                             <Border Background="{DynamicResource PaneBrush}" CornerRadius="{DynamicResource ControlCornerRadius}" IsHitTestVisible="False">
                                 <Border.Effect>
                                     <DropShadowEffect Color="Black" BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="{DynamicResource FlyoutShadowOpacity}"/>

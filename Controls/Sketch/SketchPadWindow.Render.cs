@@ -151,8 +151,8 @@ namespace KillerNotes.Controls.Sketch
                 FontWeight = (existing?.Bold ?? false) ? FontWeights.Bold : FontWeights.Normal,
                 Foreground = new SolidColorBrush(color),
                 CaretBrush = new SolidColorBrush(color),
-                Background = R("PaneBrush"),               // matches the canvas, so only the accent border reads
-                BorderBrush = R("PrimaryBrush"),
+                Background = (Brush)KillerFamily.Theming.PaneColors.Find("PaneBrush")!,               // matches the canvas, so only the accent border reads
+                BorderBrush = (Brush)KillerFamily.Theming.PaneColors.Find("PrimaryBrush")!,
                 BorderThickness = new Thickness(1),
                 Padding = new Thickness(0),
                 AcceptsReturn = true,                      // Shift+Enter adds a line; Enter commits
