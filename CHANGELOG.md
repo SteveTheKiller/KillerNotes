@@ -6,46 +6,42 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 
 ## [2.1.0] - 2027-01-01
 
-2.1.0 gives KillerNotes a new look, speaks Dutch and Thai, takes voice recordings along in exports, and lets Android show HTML notes and convert and export notes.
+2.1.0 gives KillerNotes a new look, takes voice recordings along in exports, and lets Android show HTML notes and convert and export notes.
 
 ### Fixed
 
-- A PC whose disk was copied no longer syncs twice as the same device, which could lose a change without a word. One of the two stops, says so and can be added as a new device. Damaged data from one device no longer stops sync on the others.
-- On Linux, locking after idle time works on KDE, where it measured the time wrong, and counts the time the computer was asleep. The sync keys stay protected when the key ring isn't available for a moment.
-- On Windows, when the graphics driver hangs as KillerNotes starts, KillerNotes starts again without the graphics card instead of staying invisible.
-- On Windows, `Ctrl+Z` in a note with syntax highlighting takes back what you typed instead of its colors first, and `Ctrl+Y` still works after a pause. Joining a line of code to a plain line no longer leaves old colors in it.
-- On Windows, text copied from a dark theme into another program is black instead of almost white. Exports and copies keep tables, bullets, quote bars and picture sizes.
-- Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text, and `<sub>` and `<sup>` show as lowered and raised text in Markdown and HTML notes.
-- In Arabic, Hebrew, Persian and Urdu, dates, times, punctuation and names with brackets stand in the right order in the Sync window and on Android. On Linux and Android, a list's numbers no longer cover its text when the list and the app read in different directions.
-- The command line and KillerMCP write a nested group as `Work / Home` and accept it that way, where a new subgroup landed on its own. The command line's trash list shows each note's dates, and a refused conversion says what would be lost.
-- Buttons are no longer cut off: Close in the German Sync window, Cancel in the color picker in many languages, and New note on narrow phones.
-- On Windows and Linux, the theme and language menus scroll in a small window. Their last rows were cut off.
-- On Windows and Linux, the tabs use the whole free title bar. In a row of their own they all get a little narrower before one goes in the list. In a narrow window the search box no longer runs under the notepad button.
-- The Maximize button turns into Restore as soon as the window is maximized, for screen readers and in its tooltip too.
-- On Linux, About says so when KillerNotes was updated while its window was open, and how to get to the new version. The packages recommend libXss, which the lock after idle time needs on some X11 desktops.
-- Notes without a group take a new theme's accent while the graph is open.
-- On Windows, the footer's text is no longer oversized in Chinese, Japanese, Korean, Arabic and other languages with their own script. On Windows and Linux, the selected note's title is easy to read in Light.
-- A file name typed with a dot at its end is saved with one dot before its type instead of two.
+- A PC whose disk was copied no longer syncs twice as the same device, which could lose changes. Damaged data from one device no longer stops sync on the others.
+- On Linux, locking after idle time works on KDE and counts the time the computer was asleep. The sync keys stay protected when the key ring isn't available for a moment.
+- On Windows, KillerNotes opens without the graphics card when the graphics driver hangs at the start.
+- On Windows, `Ctrl+Z` in a note with syntax highlighting takes back what you typed, not its colors, and `Ctrl+Y` still works after a pause.
+- On Windows, text copied from a dark theme is black in other programs. Exports and copies keep tables, bullets, quote bars and picture sizes.
+- Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text. `<sub>` and `<sup>` show as lowered and raised text.
+- In Arabic, Hebrew, Persian and Urdu, dates, punctuation and names with brackets are in the right order in the Sync window and on Android. On Linux and Android, a list's numbers no longer cover its text.
+- The command line and KillerMCP write a nested group as `Work / Home` and accept it that way. The command line's trash list has dates, and a refused conversion says what would be lost.
+- Buttons are no longer cut off in the Sync window, in the color picker and on narrow phones. On Windows and Linux, the theme and language menus scroll in a small window.
+- On Windows and Linux, the tabs use the whole free title bar and get a little narrower before one goes in the list. In a narrow window the search box stays clear of the notepad button.
+- On Linux, About says when KillerNotes was updated while its window was open. The packages recommend libXss, which the lock after idle time needs on some X11 desktops.
+- The Maximize button turns into Restore for screen readers and in its tooltip too.
+- On Windows, the footer's text has its normal size in languages with their own script. On Windows and Linux, the selected note's title is easy to read in Light.
+- A file name typed with a dot at its end is saved with one dot before its type.
 
 ### Changed
 
-- KillerNotes has a new look in every theme but 98SE. Buttons, tabs, tags and lists look cut from paper, corners are square, headings and the open tab's name stand on a marker stroke, and all icons are new. On Windows and Linux, the graph, the sketch pad, the Killculator, the keyboard map and the shortcut list have it too. Lists fade out where they go on, and the language menu has up to three columns. A font you picked for group names stays.
-- In every theme but 98SE, the names of notes and groups stand on a marker stroke in their color, or in gray without one, in the list and over the note. Group names are larger. Where a color is still in the letters, such as on a closed tab, it is darkened or lightened until it's easy to read.
-- Blood, Greed and Cyanotic are one theme now, Bruised, as its red, green and blue. Orange, yellow, teal, purple and magenta are new. If you use one of the three, your color stays exactly as it is. Sepulchre comes in eight colors too, and the theme menu has a new order.
+- KillerNotes has a new look in every theme but 98SE: buttons, tabs and lists cut from paper, square corners, and all new icons. The names of notes and groups stand on a marker stroke in their color.
+- Blood, Greed and Cyanotic are now one theme, Bruised, in eight colors, and the color you use stays as it is. Sepulchre and Mourning come in eight colors too, and the theme menu has a new order.
+- On Windows and Linux, `Alt+Shift+K` opens the theme menu instead of `Ctrl+Shift+A`, and `Alt+Shift+J` the language menu instead of `Alt+J`. New are `Ctrl+Q` to quit, `Alt+Shift+Y` for sync and `Ctrl+Shift+Z` for redo.
 - On Windows and Linux, the icons beside the note list are larger and come in three sizes, from a right-click there or with `Alt+Shift+Plus`, `Minus` and `0`. A click in the free space above them opens or closes the sidebar.
-- On Windows and Linux, some shortcuts are now the same in every Killer app: `Alt+Shift+K` opens the theme menu instead of `Ctrl+Shift+A` and `Alt+Shift+J` the language menu instead of `Alt+J`. New are `Ctrl+Q` to quit, `Alt+Shift+Y` for sync and `Ctrl+Shift+Z` as a second key for redo.
-- On Android, the icons in the side panel are about twice as large and easier to hit, and the lock and the list of notepads are among them.
-- On Windows and Linux, right-click cards and menus grow with the app size.
+- On Android, the icons in the side panel are about twice as large, and the lock and the list of notepads are among them.
+- On Windows and Linux, right-click cards and menus grow with the app size, and the convert button on a note's card shows what the note becomes.
 - The Sync window's messages are shorter and in plain words.
-- On Windows and Linux, the convert button on a note's card shows what the note becomes, Markdown or rich text.
 
 ### Added
 
-- Voice recordings go along when you export or copy a note: as sound in a web page and, on Windows and Linux, beside a Markdown file, or as their transcription in any kind of file and in other programs.
-- A long recording shows its words as they are recognized, with the percentage, and starts a new paragraph after a long pause. Stop keeps the words so far, and closing the window or leaving the app meanwhile keeps the recording in the note. On Windows and Linux, the dictation window grows with the text and remembers a size you give it.
-- On Windows and Linux, KillerNotes asks before it throws away a recording or its text that isn't in a note yet, or a cut you haven't saved. Logging out waits when such a recording is behind the lock.
+- Voice recordings go along when you export or copy a note, as sound in a web page or as their transcription in any kind of file. On Windows and Linux, a Markdown file has them beside it.
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. On a phone held sideways or a tablet, the source is beside it.
-- Android converts a note to Markdown and back, and exports it as text, Rich Text, a web page or Markdown. Both are on the note's card.
+- Android converts a note to Markdown and back, and exports it as text, Rich Text, a web page or Markdown.
+- On Windows and Linux, KillerNotes asks before it throws away a recording or its text that isn't in a note yet, or a cut you haven't saved.
+- A long recording shows its words as they are recognized, with the percentage. Stop keeps the words so far, and closing the window or leaving the app keeps the recording in the note.
 - Exposure, a new theme that looks like a damaged strip of film, in eight colors.
 - Dutch and Thai, which makes 30 languages.
 
