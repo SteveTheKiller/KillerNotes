@@ -138,31 +138,39 @@ namespace KillerNotes.Linux.Window.Tests
         {
             var outline = real.Named<Border>("OutlinePane");
             var row = real.Named<Control>("ReplaceRow");
+            // Every size on the way counts, because on a busy computer a whole slide can run before the test looks for the first time.
+            List<double> widths = [], heights = [];
+            void Wide(object? _, SizeChangedEventArgs e) => widths.Add(e.NewSize.Width);
+            void High(object? _, SizeChangedEventArgs e) => heights.Add(e.NewSize.Height);
+            outline.SizeChanged += Wide;
+            row.SizeChanged += High;
             try
             {
                 Call(real, "CreateNewNote", false, 0);
                 await Rest(real);
+                widths.Clear();
                 Call(real, "ToggleOutline");
-                real.Settle();
-                Assert.True(outline.Bounds.Width < 200, $"The outline is {outline.Bounds.Width} wide at once.");
                 await Rest(real);
+                Assert.True(widths.Any(w => w is > 5 and < 200), $"The outline opened at once: {string.Join(" ", widths)}");
                 Assert.Equal(220, outline.Bounds.Width, 1);
+                widths.Clear();
                 Call(real, "ToggleOutline");
-                real.Settle();
-                Assert.True(outline.IsVisible, "The outline went without a slide.");
                 await Rest(real);
+                Assert.True(widths.Any(w => w is > 5 and < 200), $"The outline went at once: {string.Join(" ", widths)}");
                 Assert.False(outline.IsVisible);
 
                 Call(real, "OpenFindBar");
                 await Rest(real);
+                heights.Clear();
                 Call(real, "OpenReplaceBar");
-                real.Settle();
-                Assert.True(row.Bounds.Height < 20, $"The replace row is {row.Bounds.Height} high at once.");
                 await Rest(real);
+                Assert.True(heights.Any(h => h is > 1 and < 20), $"The replace row opened at once: {string.Join(" ", heights)}");
                 Assert.True(row.Bounds.Height >= 26, $"The replace row is {row.Bounds.Height} high.");
             }
             finally
             {
+                outline.SizeChanged -= Wide;
+                row.SizeChanged -= High;
                 Call(real, "CloseFindBar");
                 await Rest(real);
             }

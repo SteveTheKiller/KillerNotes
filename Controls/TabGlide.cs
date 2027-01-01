@@ -35,6 +35,8 @@ namespace KillerNotes.Controls
             Dictionary<object, Point>? before = null;
             (Point Start, Point End) stood = default;
             var added = new HashSet<object>();
+            var sent = new Dictionary<UIElement, (Transform Glide, Point By)>();
+            bool landed = false;
 #if !NET48 && !WINDOWS
             // Avalonia tells this first and gives the strip's tabs to their items afterwards, so which tab was whose is kept
             // from the layout before. An item that moves gets a new tab, which hasn't been anywhere yet.
@@ -62,14 +64,14 @@ namespace KillerNotes.Controls
                 strip.LayoutUpdated += Land;
             };
 
+            // An app can work the tabs' widths out once they are laid out, which lays them out again. Nothing of that is seen before
+            // the next frame, so until then every layout says anew how far each tab has to slide.
             void Land(object? sender, EventArgs e)
             {
-                strip.LayoutUpdated -= Land;
-                var from = before;
-                before = null;
+                if (before is not { } from) return;
+                if (!landed) { landed = true; CompositionTarget.Rendering += Seen; }
                 var fresh = added.ToList();
                 added.Clear();
-                if (from == null) return;
                 var shift = OwnMove(strip, stood);
                 foreach (var (item, tab) in Tabs(strip))
                 {
@@ -81,9 +83,24 @@ namespace KillerNotes.Controls
                     if (Anim.Travel <= 0) continue;
                     var now = LaidOut(strip, tab);
                     double dx = was.X + shift.X - now.X, dy = was.Y + shift.Y - now.Y;
-                    if (Math.Abs(dx) < 0.5 && Math.Abs(dy) < 0.5) continue;
-                    Slide(tab, dx, dy);
+                    bool far = Math.Abs(dx) >= 0.5 || Math.Abs(dy) >= 0.5;
+                    if (sent.TryGetValue(tab, out var gone))
+                    {
+                        if (Far(gone.By, new Point(dx, dy)) < 0.5) continue;
+                        if (!far) Anim.EndSlide(tab, gone.Glide);
+                        sent.Remove(tab);
+                    }
+                    if (far) sent[tab] = (Slide(tab, dx, dy), new Point(dx, dy));
                 }
+            }
+
+            void Seen(object? sender, EventArgs e)
+            {
+                CompositionTarget.Rendering -= Seen;
+                strip.LayoutUpdated -= Land;
+                landed = false;
+                before = null;
+                sent.Clear();
             }
         }
 
@@ -217,7 +234,7 @@ namespace KillerNotes.Controls
 #endif
         }
 
-        private static void Slide(UIElement tab, double dx, double dy)
+        private static Transform Slide(UIElement tab, double dx, double dy)
         {
             var move = new TranslateTransform(dx, dy);
             var glide = new TransformGroup { Children = { move } };
@@ -227,6 +244,7 @@ namespace KillerNotes.Controls
             x.Completed += (_, _) => Anim.EndSlide(tab, glide);
             move.BeginAnimation(TranslateTransform.XProperty, x);
             move.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(dy, 0, length) { EasingFunction = Anim.SlideEase });
+            return glide;
         }
     }
 }

@@ -20,13 +20,17 @@ namespace KillerNotes.Linux.Window.Tests
             var ring = TopLevel.GetTopLevel(menu)!.GetVisualDescendants().OfType<Control>().First(c => c.GetType().Name == "FocusRing" && c.IsEffectivelyVisible);
             Assert.Equal(new Point(-8, 0), ring.TranslatePoint(new Point(), row));   // around the row that lights up under the mouse, not through its circle
             Assert.Equal(Locale.Ar, press(Key.Down)?.Tag);
-            Assert.Equal(Locale.NbNO, press(Key.Right)?.Tag);
-            Assert.Equal(Locale.KoKR, press(Key.Up)?.Tag);
+            // Three columns of ten.
+            Assert.Equal(Locale.IdID, press(Key.Right)?.Tag);
+            Assert.Equal(Locale.SlSI, press(Key.Right)?.Tag);
+            Assert.Equal(Locale.SlSI, press(Key.Right)?.Tag);
+            Assert.Equal(Locale.RuRU, press(Key.Up)?.Tag);
+            Assert.Equal(Locale.HuHU, press(Key.Left)?.Tag);
             Assert.Equal(Locale.EnUS, press(Key.Left)?.Tag);
             press(Key.Right);
             Assert.Equal(Locale.EnUS, LocaleManager.Current);   // going there doesn't pick it
-            Assert.Equal(Locale.KoKR, press(Key.Space)?.Tag);
-            Assert.Equal(Locale.KoKR, LocaleManager.Current);
+            Assert.Equal(Locale.HuHU, press(Key.Space)?.Tag);
+            Assert.Equal(Locale.HuHU, LocaleManager.Current);
             Assert.True(menu.IsOpen);
         });
 
@@ -34,9 +38,11 @@ namespace KillerNotes.Linux.Window.Tests
         public Task RightGoesRightInACardThatReadsFromTheRight() => In("LangButton", "fa-IR", (press, _) =>
         {
             Assert.Equal(Locale.FaIR, press(Key.Down)?.Tag);
-            var left = press(Key.Left)?.Tag;   // the second column is the left one here
-            Assert.NotEqual(Locale.FaIR, left);
-            Assert.Equal(left, press(Key.Left)?.Tag);
+            // The first column is the right one here.
+            Assert.Equal(Locale.NbNO, press(Key.Left)?.Tag);
+            Assert.Equal(Locale.UrPK, press(Key.Left)?.Tag);
+            Assert.Equal(Locale.UrPK, press(Key.Left)?.Tag);
+            Assert.Equal(Locale.NbNO, press(Key.Right)?.Tag);
             Assert.Equal(Locale.FaIR, press(Key.Right)?.Tag);
         });
 
