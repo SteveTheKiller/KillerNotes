@@ -576,7 +576,15 @@ namespace KillerNotes.Controls
             var frame = new System.Windows.Shapes.Path { Data = Geometry.Parse(SyncQr.Frame) }; frame.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentFillBrush"); card.Children.Add(frame);
             var squares = new Canvas { Width = SyncQr.StyledSize, Height = SyncQr.StyledSize }; squares.Children.Add(new System.Windows.Shapes.Path { Data = Geometry.Parse(SyncQr.Style(text)), Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString(SyncQr.StyledInk)) });
             card.Children.Add(new Border { Background = Brushes.White, Child = new Viewbox { Width = Card, Height = Card, Child = squares } });
-            var icon = new AppIcon { Width = Icon, Height = Icon }; if (DialogChrome.SetTitleIcon(icon)) { Canvas.SetLeft(icon, (Card - Icon) / 2); Canvas.SetTop(icon, (Card - Icon) / 2); card.Children.Add(icon); }
+            var icon = new AppIcon { Width = Icon, Height = Icon };
+            if (DialogChrome.SetTitleIcon(icon))
+            {
+                // The icon with the border it has in a title bar, small enough that its shadow stays off the code as well.
+                AppMark.SetPlain(icon, true);
+                var mark = new AppMark { Shows = AppMarkPart.Icon, Scale = AppMark.IconScale(Icon), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Children = { icon } };
+                var room = new Grid { Width = Icon, Height = Icon, Children = { mark } };
+                Canvas.SetLeft(room, (Card - Icon) / 2); Canvas.SetTop(room, (Card - Icon) / 2); card.Children.Add(room);
+            }
             return card;
         }
         /// <summary>In the app's own font S and 5 look nearly the same. On Linux the app puts an installed one in its place (Linux/Kit/CodeFont.cs).</summary>

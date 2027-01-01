@@ -1,8 +1,9 @@
 <!-- THE dialog caption bar, defined ONCE and used by every XAML dialog that is not ConfirmDialog
      (which carries the same markup inline as the reference). Copies of this block in each dialog
      are how the captions drifted apart between apps; change the caption HERE.
-     - The app icon, then the wordmark ("Killer" + accent word, or "The " + name) with its soft
-       shadow copies, or the plain bold caption on a theme with a Win98-style band. The swap is
+     - The app's icon and name in one piece (AppMark.cs). Without one: the app icon, then the wordmark
+       ("Killer" + accent word, or "The " + name) with its soft shadow copies, or the plain bold
+       caption on a theme with a Win98-style band. The swap is
        DialogWordmarkVisibility / DialogPlainTitleVisibility, the same keys ConfirmDialog uses.
      - Subtitle (optional) appends "   <sub>" after the wordmark with no dash, drawn like the main
        title bar's file name (FileNameFont, FileNameFontSize, FilenameBrush, ClearType), and
@@ -21,9 +22,15 @@
             Height="{DynamicResource DialogTitleBarHeight}"
             MouseLeftButtonDown="Bar_MouseLeftButtonDown">
         <Grid Margin="{DynamicResource DialogTitleBarPadding}">
+            <!-- The icon and the name in one piece, with the title 8 after it (AppMark.cs). The row in it is what 98SE, a
+                 contrast theme and an app without the artwork have. -->
+            <local:AppMark IsHitTestVisible="False" HorizontalAlignment="Left">
+            <TextBlock x:Name="PieceTitle" FontFamily="{DynamicResource FileNameFont}" FontSize="{DynamicResource FileNameFontSize}"
+                       Foreground="{DynamicResource FilenameBrush}" TextTrimming="CharacterEllipsis"
+                       TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="ClearType" RenderOptions.ClearTypeHint="Enabled"/>
             <!-- Stretch, with the icon pinned to TitleIconMargin's top so it never lands on a half
                  pixel, as ConfirmDialog places it. -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Stretch">
+            <StackPanel local:AppMark.Plain="True" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Stretch">
                 <local:AppIcon x:Name="TitleIcon" IsHitTestVisible="False" VerticalAlignment="Top"
                        Width="{DynamicResource TitleIconSize}" Height="{DynamicResource TitleIconSize}"
                        Margin="{DynamicResource TitleIconMargin}"
@@ -57,6 +64,7 @@
                            FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ChromeTextBrush}" IsHitTestVisible="False"
                            Visibility="{DynamicResource DialogPlainTitleVisibility}"/>
             </StackPanel>
+            </local:AppMark>
             <Button x:Name="CloseButton" Content="{DynamicResource AboutCloseGlyph}" Click="Close_Click"
                     ToolTip="{DynamicResource Str_Sys_Close}"
                     AutomationProperties.Name="{DynamicResource Str_Sys_Close}"

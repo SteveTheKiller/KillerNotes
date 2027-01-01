@@ -28,6 +28,7 @@ namespace KillerNotes.Controls
             InitializeComponent();
             // Above the dialog body, so the wordmark's descent hangs over it instead of under it.
             Panel.SetZIndex(this, 1);
+            ClipToBounds = false;   // Linux would cut that off
             // The icon comes from the host's DialogChrome.IconUri, the same as ConfirmDialog's.
             if (!DialogChrome.SetTitleIcon(TitleIcon)) TitleIcon.Visibility = Visibility.Collapsed;
             Apply();
@@ -46,6 +47,7 @@ namespace KillerNotes.Controls
             // The right-to-left mark isn't drawn. Without it a title in Latin letters, in a window that reads right to left,
             // makes one line with the wordmark that starts at its left end, and lands on the wordmark the other layer draws.
             foreach (var run in new[] { Sub0, Sub1, Sub2 }) run.Text = sub.Length == 0 ? "" : Gap + "\u200F" + sub;
+            PieceTitle.Text = sub;
             PlainTitle.Text = sub.Length == 0 ? name : name + " - " + sub;
         }
 
