@@ -92,6 +92,44 @@ namespace KillerNotes.Linux.Window.Tests
             }
         });
 
+        /// <summary>A note stands on a pane. Linux draws its selection behind the words. Windows draws it over them, there and in the
+        /// preview and an older version, in two brushes that the theme works out on both systems.</summary>
+        [Fact]
+        public Task SelectedWordsInANoteCanBeReadInEveryThemeAndAccent() => RealWindow.Run(real =>
+        {
+            var before = ThemeManager.Current;
+            var wrong = new List<string>();
+            try
+            {
+                real.WriteNote("Selected words in a row");
+                foreach (Theme theme in Enum.GetValues<Theme>().Where(t => t != Theme.SE98))   // it has a solid block, SelectionColorTests
+                    foreach (Accent accent in ThemeManager.SupportsAccents(theme) ? Enum.GetValues<Accent>() : [Accent.Green])
+                    {
+                        ThemeManager.Apply(theme);
+                        if (ThemeManager.SupportsAccents(theme)) ThemeManager.ApplyAccent(theme, accent);
+                        real.Settle();
+                        Color words = ((ISolidColorBrush)real.Surface.Foreground!).Color, paper = Pane("PaneBrush");
+                        Check("a note on Linux", words, paper, ((ISolidColorBrush)real.Surface.Look.Selection).Color, 1, false);
+                        Check("a note on Windows", words, paper, Pane("EditorSelectionBrush"), 0.35, true);
+                        Check("an older version on Windows", words, paper, Pane("ReadingSelectionBrush"), 0.4, true);
+                        Check("the preview on Windows", Window("TextBrush"), Window("SidePaneBrush"), Window("ReadingSelectionBrush"), 0.4, true);
+
+                        void Check(string where, Color letter, Color ground, Color fill, double opacity, bool over)
+                        {
+                            double part = fill.A / 255.0 * opacity;
+                            Color Under(Color c) => Color.FromRgb((byte)(fill.R * part + c.R * (1 - part)), (byte)(fill.G * part + c.G * (1 - part)), (byte)(fill.B * part + c.B * (1 - part)));
+                            double contrast = Contrast(over ? Under(letter) : letter, Under(ground));
+                            if (contrast < 4.5) wrong.Add(string.Create(CultureInfo.InvariantCulture, $"{theme} {accent}, {where}: {contrast:0.00} to 1 at {part:0.00}"));
+                        }
+                    }
+            }
+            finally { ThemeManager.Apply(before); real.Settle(); }
+            Assert.True(wrong.Count == 0, $"{wrong.Count} can't be read:\n" + string.Join("\n", wrong));
+
+            static Color Pane(string key) => ((ISolidColorBrush)KillerFamily.Theming.PaneColors.Find(key)!).Color;
+            static Color Window(string key) => ((ISolidColorBrush)Application.Current!.FindResource(key)!).Color;
+        });
+
         /// <summary>The selection is what the middle rows show most, and a letter is what stands out from it most.</summary>
         private static (Color Letter, Color Fill) Drawn(RealWindow real, Avalonia.Controls.Window window, TextBox box)
         {

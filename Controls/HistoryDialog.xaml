@@ -110,7 +110,7 @@
                                 <RichTextBox x:Name="Preview" IsReadOnly="True" IsDocumentEnabled="False"
                                              AutomationProperties.Name="{DynamicResource Str_Hist_Title}"
                                              Background="Transparent" BorderThickness="0" Margin="8"
-                                             Foreground="{DynamicResource TextBrush}"
+                                             Foreground="{DynamicResource TextBrush}" SelectionBrush="{DynamicResource ReadingSelectionBrush}" SelectionOpacity="0.4"
                                              FontFamily="{DynamicResource ContentFont}" FontSize="13"
                                              VerticalScrollBarVisibility="Auto"
                                              HorizontalScrollBarVisibility="Disabled"/>

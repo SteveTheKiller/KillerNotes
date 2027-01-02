@@ -28,6 +28,7 @@ namespace KillerNotes
         {
             KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.WindowText, "WarnBrush");
             KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.HighlightText, "FormatHeldTextBrush");
+            KillerFamily.Accessibility.HighContrastResources.Add(KillerFamily.Accessibility.ContrastColor.Highlight, "EditorSelectionBrush", "ReadingSelectionBrush");
         }
 
         protected override void OnStartup(StartupEventArgs e)

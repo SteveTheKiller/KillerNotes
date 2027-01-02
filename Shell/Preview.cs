@@ -63,8 +63,10 @@ namespace KillerNotes.Shell
                     Background = Brushes.Transparent,
                     BorderThickness = new Thickness(0),
                     BorderBrush = Brushes.Transparent,
+                    SelectionOpacity = Services.AppTheme.ReadingSelectionOpacity,
                 };
                 _previewViewer.SetResourceReference(Control.ForegroundProperty, "TextBrush");
+                _previewViewer.SetResourceReference(FlowDocumentScrollViewer.SelectionBrushProperty, "ReadingSelectionBrush");
                 _previewViewer.AddHandler(Hyperlink.RequestNavigateEvent,
                     new System.Windows.Navigation.RequestNavigateEventHandler(PreviewLink_RequestNavigate));
                 _previewViewer.PreviewKeyDown += PreviewViewer_PreviewKeyDown;

@@ -200,6 +200,22 @@ namespace KillerNotes.Services
             d["KalcAccentHoverBrush"] = d[ink ? "OutlineHoverBrush" : "PrimaryBrush"];
             d["KalcAccentPressedBrush"] = d[ink ? "MarkerBrush" : "PrimaryPressedBrush"];
 
+            // The selection in a note, in the preview and in an older version of a note. WPF draws it over the words there, so it is only as
+            // strong as the words allow. The strength is in the color, because a pane brings its own brushes. 98SE keeps its own.
+            d["EditorSelectionBrush"] = d["TextSelectionBrush"];
+            d["ReadingSelectionBrush"] = SystemColors.HighlightBrush;
+            if (theme != Theme.SE98 && Controls.GrainTexture.PlainColor(d["TextSelectionBrush"]) is { } fill && d["TextBrush"] is SolidColorBrush words)
+            {
+                var grounds = new System.Collections.Generic.List<Color>();
+                foreach (string key in new[] { "PaneBrush", "SidePaneBrush" })
+                    if (Controls.GrainTexture.PlainColor(d[key]) is { A: 255 } ground) grounds.Add(ground);
+                double most = d["EditorSelectionOpacity"] is double stated ? stated : 0.35;
+                double strength = SelectionStrength(words.Color, fill, grounds, most, over: true);
+                Brush Of(double opacity) => Frozen(Color.FromArgb((byte)Math.Round(255 * Math.Min(1, strength / opacity)), fill.R, fill.G, fill.B));
+                d["EditorSelectionBrush"] = Of(most);
+                d["ReadingSelectionBrush"] = Of(ReadingSelectionOpacity);
+            }
+
             // The sidebar and header slots, which the Fonts dialog can override (Shell/Fonts.cs).
             // Killer Sans UI for the sidebar; at 18 for group and Trash headings too, except 98SE, which
             // keeps Killer Sans bold.
@@ -247,6 +263,26 @@ namespace KillerNotes.Services
                 d["DatabaseSelectionBrush"] = d["SelectionBg"];
                 d["DatabaseSelectionTextBrush"] = d["SelectionFg"];
             }
+        }
+
+        /// <summary>WPF's own for a selection in a document. The preview and Controls/HistoryDialog.xaml, which use ReadingSelectionBrush, have it.</summary>
+        internal const double ReadingSelectionOpacity = 0.4;
+
+        /// <summary>How strong a selection can be with its words still readable on every ground. Drawn over the words, it takes contrast
+        /// from them too.</summary>
+        internal static double SelectionStrength(Color words, Color fill, System.Collections.Generic.IReadOnlyCollection<Color> grounds, double most, bool over)
+        {
+            Color Under(Color c, double part) => Color.FromRgb((byte)Math.Round(fill.R * part + c.R * (1 - part)),
+                (byte)Math.Round(fill.G * part + c.G * (1 - part)), (byte)Math.Round(fill.B * part + c.B * (1 - part)));
+            bool Readable(double part)
+            {
+                foreach (Color ground in grounds)
+                    if (ColorContrast.Contrast(over ? Under(words, part) : words, Under(ground, part)) < 4.6) return false;
+                return true;
+            }
+            double strength = most;
+            while (strength > 0.12 && !Readable(strength)) strength -= 0.01;
+            return strength;
         }
 
         private static Color PlainGray(ResourceDictionary d)

@@ -126,6 +126,8 @@ internal sealed class NoteView : ScrollViewer
         if (Find("PrimaryBrush") is ISolidColorBrush accent) surface.Accent = accent.Color;
         // Ink marks the selection on light paper only.
         surface.SelectionInk = Find("TextBrush") is ISolidColorBrush { Color: var words } && ColorContrast.Lightness(words) < 50 ? (Find("MarkerBrush") as ISolidColorBrush)?.Color : null;
+        if (Find("TextBrush") is ISolidColorBrush { Color: var letters } && Controls.GrainTexture.PlainColor(Find("PaneBrush")) is { } paper)
+            surface.SelectionStrength = (byte)Math.Round(255 * Services.AppTheme.SelectionStrength(letters, surface.Accent, [paper], 0x55 / 255.0, over: false));
         surface.TableLines = Find("TextBrush") as IBrush;
         surface.TableHeader = Find("TableHeaderBrush") as IBrush;
         // Only a theme that asks for it, as on Windows (Shell/EditorSelectionText.cs): 98SE.
