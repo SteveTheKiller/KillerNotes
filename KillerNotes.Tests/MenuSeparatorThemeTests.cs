@@ -21,7 +21,17 @@ namespace KillerNotes.Tests
                 {
                     var palette = ThemeHarness.Create(theme, accent);
                     var divider = Assert.IsType<SolidColorBrush>(palette["MenuSeparatorBrush"]);
-                    Assert.Equal((byte)255, divider.Color.A);
+                    if (theme == Theme.Mourning)
+                    {
+                        // Its dividers are a thin wash of the accent color. The menu under them is solid, so nothing shows
+                        // through, and the wash still has to be seen on it.
+                        var menu = Assert.IsType<SolidColorBrush>(palette["MenuBackgroundBrush"]);
+                        Assert.Equal((byte)255, menu.Color.A);
+                        double seen = divider.Color.A / 255d * (Math.Abs(divider.Color.R - menu.Color.R)
+                            + Math.Abs(divider.Color.G - menu.Color.G) + Math.Abs(divider.Color.B - menu.Color.B));
+                        Assert.True(seen >= 60, $"{theme} {accent}: the divider is {seen:0} away from the menu.");
+                    }
+                    else Assert.Equal((byte)255, divider.Color.A);
                     Assert.Equal(1d, divider.Opacity);
                     var sketch = Assert.IsType<SolidColorBrush>(palette["SketchMenuSeparatorBrush"]);
                     // Delirium's teal and purple were Malaise and Ectoplasm, which had the card's edge there too.
