@@ -23,6 +23,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Linux, About says when KillerNotes was updated while its window was open. The packages recommend libXss, which the lock after idle time needs on some X11 desktops.
 - The Maximize button turns into Restore for screen readers and in its tooltip too.
 - A file name typed with a dot at its end is saved with one dot before its type.
+- On Windows, selected words in a note can be read in every theme, which was hard in Mourning and Decay. In 98SE, a selected table has no dark blocks between its columns.
 - On Windows, the footer's text has its normal size in languages with their own script. On Windows and Linux, the selected note's title is easy to read in Light.
 
 ### Changed
