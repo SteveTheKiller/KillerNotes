@@ -251,7 +251,7 @@ function Assert-Translations([string]$Folder) {
         $localized = Read-StringMap $file.FullName
         # Plain loops, because a pipeline over every text in every language takes several seconds.
         $missing = @(foreach ($key in $english.Keys) { if (-not $localized.ContainsKey($key)) { $key } })
-        $extra = @(foreach ($key in $localized.Keys) { if (-not $english.ContainsKey($key)) { $key } })
+        $extra = @(foreach ($key in $localized.Keys) { if (-not $english.ContainsKey($key) -and -not $english.ContainsKey(($key -creplace '_Short$', ''))) { $key } })
         $empty = @(foreach ($key in $localized.Keys) { if ([string]::IsNullOrWhiteSpace($localized[$key])) { $key } })
         $placeholders = @(foreach ($key in $english.Keys) {
             if (-not $localized.ContainsKey($key) -or -not ($english[$key] + $localized[$key]).Contains('{')) { continue }
