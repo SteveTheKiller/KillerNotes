@@ -18,12 +18,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - On Windows, text copied from a dark theme is black in other programs. Exports and copies keep tables, bullets, quote bars and picture sizes.
 - In Arabic, Hebrew, Persian and Urdu, dates, punctuation and names with brackets are in the right order in the Sync window and on Android. On Linux and Android, a list's numbers no longer cover its text.
 - The command line and KillerMCP write a nested group as `Work / Home` and accept it that way. The command line's trash list has dates, and a refused conversion says what would be lost.
+- On Windows, selected words in a note can be read in every theme, which was hard in Mourning and Decay. In 98SE, a selected table has no dark blocks between its columns.
 - Buttons are no longer cut off in the Sync window, in the color picker and on narrow phones. On Windows and Linux, the theme and language menus scroll in a small window.
 - On Windows and Linux, the tabs use the whole free title bar and get a little narrower before one goes in the list. In a narrow window the search box stays clear of the notepad button.
 - On Linux, About says when KillerNotes was updated while its window was open. The packages recommend libXss, which the lock after idle time needs on some X11 desktops.
 - The Maximize button turns into Restore for screen readers and in its tooltip too.
 - A file name typed with a dot at its end is saved with one dot before its type.
-- On Windows, selected words in a note can be read in every theme, which was hard in Mourning and Decay. In 98SE, a selected table has no dark blocks between its columns.
 - On Windows, the footer's text has its normal size in languages with their own script. On Windows and Linux, the selected note's title is easy to read in Light.
 
 ### Changed
