@@ -951,7 +951,7 @@ namespace KillerNotes.Shell
                 ["Tables", "Milestones, owners and status", "[[Release board - table examples]]"],
                 ["Screenshots", "A calendar beside its maintenance plan", "[[Maintenance calendar - screenshot]]"],
                 ["Links", "File checks and handoff steps", "[[File workflow - screenshot]]"]));
-            AddPhoto(d, "KillerPDF.png", "KillerPDF displaying its public product brochure.", 580);
+            AddPhoto(d, "KillerPDF.png", "KillerPDF with its sample Studio Handbook open.", 580);
             return d;
         }
 
