@@ -143,8 +143,17 @@ namespace KillerNotes.Shell
             var lineStart = start;
             while (lineStart != null && lineStart.CompareTo(end) < 0)
             {
-                TextPointer nextLine = lineStart.GetLineStartPosition(1);
-                TextPointer lineEnd = (nextLine == null || nextLine.CompareTo(end) > 0) ? end : nextLine;
+                TextPointer? nextLine = lineStart.GetLineStartPosition(1);
+                // In a table WPF's next line is the one below in reading order of the page, which can be several cells on.
+                // A line never goes past its own paragraph, and the next one is in the paragraph that follows in the text.
+                TextPointer paragraphEnd = lineStart.Paragraph?.ContentEnd ?? lineStart;
+                if (nextLine == null || nextLine.CompareTo(paragraphEnd) > 0 || nextLine.CompareTo(lineStart) <= 0)
+                {
+                    TextPointer? after = paragraphEnd.GetNextInsertionPosition(LogicalDirection.Forward);
+                    if (after != null && (nextLine == null || after.CompareTo(nextLine) < 0 || nextLine.CompareTo(lineStart) <= 0)) nextLine = after;
+                    if (nextLine != null && nextLine.CompareTo(lineStart) <= 0) nextLine = null;
+                }
+                TextPointer lineEnd =(nextLine == null || nextLine.CompareTo(end) > 0) ? end : nextLine;
                 // The preview has no way to ask for the first and last line in view.
                 if (_host is not RichTextBox)
                 {
