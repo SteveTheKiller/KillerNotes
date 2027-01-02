@@ -130,7 +130,7 @@ internal sealed class NoteView : ScrollViewer
             surface.SelectionStrength = (byte)Math.Round(255 * Services.AppTheme.SelectionStrength(letters, surface.Accent, [paper], 0x55 / 255.0, over: false));
         surface.TableLines = Find("TextBrush") as IBrush;
         surface.TableHeader = Find("TableHeaderBrush") as IBrush;
-        // Only a theme that asks for it, as on Windows (Shell/EditorSelectionText.cs): 98SE.
+        // Only a theme that asks for it, as on Windows (Shell/EditorSelectionText.cs): 98SE, Mourning, Decay and yellow Delirium.
         surface.SolidSelection = Find("EditorSelectionOverlay") is true
             && Find("TextSelectionBrush") is IBrush band
             && Find("TextSelectionTextBrush") is IBrush ink ? (band, ink) : null;

@@ -4,7 +4,9 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-    <SolidColorBrush x:Key="BgRecentPanel"         Color="#4b4944" po:Freeze="True"/>
+    <!-- A note's selection is a solid color, with its words drawn on top (Shell/EditorSelectionText.cs). -->
+    <sys:Boolean x:Key="EditorSelectionOverlay">True</sys:Boolean>
+    <SolidColorBrush x:Key="BgRecentPanel"        Color="#4b4944" po:Freeze="True"/>
     <SolidColorBrush x:Key="BgCanvas"              Color="#403f3b" po:Freeze="True"/>
     <SolidColorBrush x:Key="SettingsOpenRowBg"     Color="#8d8768" po:Freeze="True"/>
     <!-- Shortcut-overlay category colors (the family neon set, shared with the website map) -->

@@ -41,7 +41,9 @@ namespace KillerNotes.Controls
         {
             _noteId = noteId;
             InitializeComponent();
-#if !NET48
+#if NET48
+            Preview.Loaded += (_, _) => Shell.SelectionTextAdorner.Attach(Preview);
+#else
             PreviewHost.Child = Preview;
 #endif
             DialogShortcuts.Button(this, RestoreBtn, "Enter", Key.Enter);

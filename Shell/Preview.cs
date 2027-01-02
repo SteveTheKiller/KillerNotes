@@ -67,6 +67,7 @@ namespace KillerNotes.Shell
                 };
                 _previewViewer.SetResourceReference(Control.ForegroundProperty, "TextBrush");
                 _previewViewer.SetResourceReference(FlowDocumentScrollViewer.SelectionBrushProperty, "ReadingSelectionBrush");
+                _previewViewer.Loaded += (box, _) => SelectionTextAdorner.Attach((Control)box);
                 _previewViewer.AddHandler(Hyperlink.RequestNavigateEvent,
                     new System.Windows.Navigation.RequestNavigateEventHandler(PreviewLink_RequestNavigate));
                 _previewViewer.PreviewKeyDown += PreviewViewer_PreviewKeyDown;

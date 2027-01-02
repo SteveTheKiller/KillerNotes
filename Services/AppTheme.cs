@@ -204,13 +204,15 @@ namespace KillerNotes.Services
             // strong as the words allow. The strength is in the color, because a pane brings its own brushes. 98SE keeps its own.
             d["EditorSelectionBrush"] = d["TextSelectionBrush"];
             d["ReadingSelectionBrush"] = SystemColors.HighlightBrush;
+            d["ReadingSelectionOverlay"] = theme != Theme.SE98 && d["EditorSelectionOverlay"] is true;
             if (theme != Theme.SE98 && Controls.GrainTexture.PlainColor(d["TextSelectionBrush"]) is { } fill && d["TextBrush"] is SolidColorBrush words)
             {
                 var grounds = new System.Collections.Generic.List<Color>();
                 foreach (string key in new[] { "PaneBrush", "SidePaneBrush" })
                     if (Controls.GrainTexture.PlainColor(d[key]) is { A: 255 } ground) grounds.Add(ground);
                 double most = d["EditorSelectionOpacity"] is double stated ? stated : 0.35;
-                double strength = SelectionStrength(words.Color, fill, grounds, most, over: true);
+                // With the words drawn on top of a solid selection (Shell/EditorSelectionText.cs), only a picture shows this one.
+                double strength = d["EditorSelectionOverlay"] is true ? most : SelectionStrength(words.Color, fill, grounds, most, over: true);
                 Brush Of(double opacity) => Frozen(Color.FromArgb((byte)Math.Round(255 * Math.Min(1, strength / opacity)), fill.R, fill.G, fill.B));
                 d["EditorSelectionBrush"] = Of(most);
                 d["ReadingSelectionBrush"] = Of(ReadingSelectionOpacity);

@@ -24,8 +24,9 @@ namespace KillerNotes.Shell
     // bake white-on-white runs into a saved note. The worst possible failure mode is a
     // cosmetic misdraw for one frame.
     //
-    // Enabled ONLY by the explicit EditorSelectionOverlay boolean, which only 98SE's palette
-    // states. Do NOT gate on TextSelectionTextBrush existing: ThemeManager synthesizes that
+    // Enabled ONLY by the explicit EditorSelectionOverlay boolean, which 98SE's palette states,
+    // and Mourning, Decay and yellow Delirium in Themes/App: their selection is a solid color too,
+    // in the preview and in an older version of a note as well. Do NOT gate on TextSelectionTextBrush existing: ThemeManager synthesizes that
     // key for EVERY theme (aliased from TextBrush), so a brush-existence gate is always true -
     // that mistake ran this overlay on all thirteen themes and painted solid unfocused fills
     // over notes and images on the twelve that expect a translucent wash (2026-08-08).
@@ -41,32 +42,60 @@ namespace KillerNotes.Shell
         {
             Editor.Loaded += (_, _) =>
             {
-                var layer = AdornerLayer.GetAdornerLayer(Editor);
-                if (layer == null) return;   // no AdornerDecorator above the editor: feature off, nothing breaks
-                var existing = layer.GetAdorners(Editor);
-                if (existing != null)
-                    foreach (var a in existing)
-                        if (a is SelectionTextAdorner) return;   // Loaded refires; never stack two
-                layer.Add(new SelectionTextAdorner(Editor));
+                SelectionTextAdorner.Attach(Editor);   // no AdornerDecorator above the editor: feature off, nothing breaks
             };
         }
     }
 
     internal sealed class SelectionTextAdorner : Adorner
     {
-        private readonly RichTextBox _rtb;
+        // The editor, an older version of a note, or the preview, which is a viewer and no text box.
+        private readonly Control _host;
+        private readonly string _switch;
+        private TextSelection? _watched;
 
-        public SelectionTextAdorner(RichTextBox rtb) : base(rtb)
+        /// <summary>Puts it over the box, once. 98SE has it in the editor only: elsewhere it keeps the system's see-through selection.</summary>
+        internal static void Attach(Control host)
         {
-            _rtb = rtb;
+            if (AdornerLayer.GetAdornerLayer(host) is not { } layer) return;
+            foreach (var one in layer.GetAdorners(host) ?? [])
+                if (one is SelectionTextAdorner) return;   // Loaded refires; never stack two
+            layer.Add(new SelectionTextAdorner(host));
+        }
+
+        private SelectionTextAdorner(Control host) : base(host)
+        {
+            _host = host;
+            // The editor is read-only too, while a note is locked.
+            _switch = host is RichTextBox { IsReadOnly: false } or RichTextBox { Name: "Editor" } ? "EditorSelectionOverlay" : "ReadingSelectionOverlay";
             IsHitTestVisible = false;
-            rtb.SelectionChanged += (_, _) => InvalidateVisual();
-            rtb.TextChanged += (_, _) => InvalidateVisual();
-            rtb.SizeChanged += (_, _) => InvalidateVisual();
-            rtb.IsKeyboardFocusWithinChanged += (_, _) => InvalidateVisual();
+            if (host is RichTextBox rtb)
+            {
+                rtb.SelectionChanged += (_, _) => InvalidateVisual();
+                rtb.TextChanged += (_, _) => InvalidateVisual();
+            }
+            // A viewer says nothing when its selection changes, and has a new one with every document.
+            else host.LayoutUpdated += (_, _) => Watch();
+            host.SizeChanged += (_, _) => InvalidateVisual();
+            host.IsKeyboardFocusWithinChanged += (_, _) => InvalidateVisual();
             // Scrolling moves the selection rectangles; the inner ScrollViewer's event bubbles.
-            rtb.AddHandler(ScrollViewer.ScrollChangedEvent,
+            host.AddHandler(ScrollViewer.ScrollChangedEvent,
                 new ScrollChangedEventHandler((_, _) => InvalidateVisual()));
+            // Another theme: the box's own selection color follows it, and this is drawn again with it.
+            SetBinding(ThemeProperty, new System.Windows.Data.Binding(nameof(RichTextBox.SelectionBrush)) { Source = host });
+        }
+
+        private static readonly DependencyProperty ThemeProperty = DependencyProperty.Register("Theme", typeof(Brush), typeof(SelectionTextAdorner),
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        private TextSelection? Selection => _host is RichTextBox rtb ? rtb.Selection : ((FlowDocumentScrollViewer)_host).Selection;
+
+        private void Watch()
+        {
+            if (Selection is not { } now || ReferenceEquals(now, _watched)) return;
+            _watched = now;
+            now.Changed += (_, _) => InvalidateVisual();
+            InvalidateVisual();
         }
 
         protected override void OnRender(DrawingContext dc)
@@ -79,22 +108,26 @@ namespace KillerNotes.Shell
         private void RenderSelection(DrawingContext dc)
         {
             // Theme gate: the EXPLICIT opt-in key, never brush existence (see the class comment).
-            if (Application.Current?.TryFindResource("EditorSelectionOverlay") is not true) return;
-            if (KillerFamily.Theming.PaneColors.Find("TextSelectionTextBrush") is not Brush brush) return;
-            var sel = _rtb.Selection;
-            if (sel == null || sel.IsEmpty || !_rtb.IsLoaded) return;
+            if (Application.Current?.TryFindResource(_switch) is not true) return;
+            // Asked at the box, because a note is on a pane, which can have colors of its own, and the preview is on the window.
+            if (_host.TryFindResource("TextSelectionTextBrush") is not Brush brush) return;
+            var sel = Selection;
+            if (sel == null || sel.IsEmpty || !_host.IsLoaded) return;
 
             // Clamp to the viewport: GetPositionFromPoint snaps to the nearest character, so a
             // select-all on a large note walks only the visible slice, not the whole document.
             TextPointer start = sel.Start, end = sel.End;
-            var topPos = _rtb.GetPositionFromPoint(new Point(0, 0), true);
-            var bottomPos = _rtb.GetPositionFromPoint(
-                new Point(Math.Max(0, _rtb.ActualWidth - 1), Math.Max(0, _rtb.ActualHeight - 1)), true);
-            if (topPos != null && topPos.CompareTo(start) > 0) start = topPos;
-            if (bottomPos != null && bottomPos.CompareTo(end) < 0) end = bottomPos;
+            if (_host is RichTextBox rtb)
+            {
+                var topPos = rtb.GetPositionFromPoint(new Point(0, 0), true);
+                var bottomPos = rtb.GetPositionFromPoint(
+                    new Point(Math.Max(0, rtb.ActualWidth - 1), Math.Max(0, rtb.ActualHeight - 1)), true);
+                if (topPos != null && topPos.CompareTo(start) > 0) start = topPos;
+                if (bottomPos != null && bottomPos.CompareTo(end) < 0) end = bottomPos;
+            }
             if (start.CompareTo(end) >= 0) return;
 
-            dc.PushClip(new RectangleGeometry(new Rect(_rtb.RenderSize)));
+            dc.PushClip(new RectangleGeometry(new Rect(_host.RenderSize)));
             double ppd = VisualTreeHelper.GetDpi(this).PixelsPerDip;
 
             // The adorner draws its own SOLID accent fill under each text segment in BOTH focus
@@ -104,7 +137,7 @@ namespace KillerNotes.Shell
             // SelectionOpacity 1.0 a selected image was an unreadable solid block (reported
             // 2026-08-08); with the wash translucent the image shows through tinted while TEXT
             // keeps the solid era block because this fill covers the wash wherever glyphs live.
-            Brush? fill = KillerFamily.Theming.PaneColors.Find("TextSelectionBrush") as Brush;
+            Brush? fill = _host.TryFindResource("TextSelectionBrush") as Brush;
 
             // Line by line, because a wrapped run needs one draw per visual line.
             var lineStart = start;
@@ -112,6 +145,13 @@ namespace KillerNotes.Shell
             {
                 TextPointer nextLine = lineStart.GetLineStartPosition(1);
                 TextPointer lineEnd = (nextLine == null || nextLine.CompareTo(end) > 0) ? end : nextLine;
+                // The preview has no way to ask for the first and last line in view.
+                if (_host is not RichTextBox)
+                {
+                    Rect row = lineStart.GetCharacterRect(LogicalDirection.Forward);
+                    if (row.Top > _host.ActualHeight) break;
+                    if (row.Bottom < 0) { lineStart = nextLine; continue; }
+                }
                 DrawLineSegment(dc, lineStart, lineEnd, brush, fill, ppd);
                 lineStart = nextLine;
             }
@@ -144,7 +184,7 @@ namespace KillerNotes.Shell
                         endPtr != null ? LogicalDirection.Backward : LogicalDirection.Forward);
                     if (!ra.IsEmpty) { top = Math.Min(top, ra.Top); bottom = Math.Max(bottom, ra.Bottom); }
                     if (!rb.IsEmpty) { top = Math.Min(top, rb.Top); bottom = Math.Max(bottom, rb.Bottom); }
-                    if (fill != null && bottom > top && bottom > 0 && top < _rtb.ActualHeight)
+                    if (fill != null && bottom > top && bottom > 0 && top < _host.ActualHeight)
                     {
                         double left = Math.Min(ra.Left, rb.Left);
                         // pad covers the native selection's little line-break stub at each line's
@@ -170,7 +210,7 @@ namespace KillerNotes.Shell
                     int len = Math.Min(run.Length, pos.GetOffsetToPosition(lineEnd));
                     if (len <= 0) break;
                     Rect rect = pos.GetCharacterRect(LogicalDirection.Forward);
-                    if (rect != Rect.Empty && rect.Bottom > 0 && rect.Top < _rtb.ActualHeight)
+                    if (rect != Rect.Empty && rect.Bottom > 0 && rect.Top < _host.ActualHeight)
                     {
                         top = Math.Min(top, rect.Top); bottom = Math.Max(bottom, rect.Bottom);
                         // Each run redraws with ITS OWN font, size, style and decorations, read as
@@ -179,13 +219,13 @@ namespace KillerNotes.Shell
                         // when the band closes, so they always paint ABOVE their band's fill.
                         var elem = pos.Parent as TextElement;
                         var typeface = new Typeface(
-                            (FontFamily)(elem?.GetValue(TextElement.FontFamilyProperty) ?? _rtb.FontFamily),
+                            (FontFamily)(elem?.GetValue(TextElement.FontFamilyProperty) ?? _host.FontFamily),
                             elem?.GetValue(TextElement.FontStyleProperty) is FontStyle fs ? fs : FontStyles.Normal,
                             elem?.GetValue(TextElement.FontWeightProperty) is FontWeight fw ? fw : FontWeights.Normal,
                             elem?.GetValue(TextElement.FontStretchProperty) is FontStretch fst ? fst : FontStretches.Normal);
-                        double size = elem?.GetValue(TextElement.FontSizeProperty) is double d ? d : _rtb.FontSize;
+                        double size = elem?.GetValue(TextElement.FontSizeProperty) is double d ? d : _host.FontSize;
                         var ft = new FormattedText(run[..len], CultureInfo.CurrentUICulture,
-                            _rtb.FlowDirection, typeface, size, brush, null, TextFormattingMode.Display, ppd);
+                            _host.FlowDirection, typeface, size, brush, null, TextFormattingMode.Display, ppd);
                         if (elem is Inline inline && inline.TextDecorations is { Count: > 0 } deco)
                             ft.SetTextDecorations(deco);
                         pending.Add((ft, rect.TopLeft));

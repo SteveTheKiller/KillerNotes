@@ -93,7 +93,8 @@ namespace KillerNotes.Linux.Window.Tests
         });
 
         /// <summary>A note stands on a pane. Linux draws its selection behind the words. Windows draws it over them, there and in the
-        /// preview and an older version, in two brushes that the theme works out on both systems.</summary>
+        /// preview and an older version, in two brushes that the theme works out on both systems. A theme with a solid selection has the
+        /// words drawn on top of it everywhere. In each of them the words can be read and the selection can be seen.</summary>
         [Fact]
         public Task SelectedWordsInANoteCanBeReadInEveryThemeAndAccent() => RealWindow.Run(real =>
         {
@@ -109,6 +110,14 @@ namespace KillerNotes.Linux.Window.Tests
                         if (ThemeManager.SupportsAccents(theme)) ThemeManager.ApplyAccent(theme, accent);
                         real.Settle();
                         Color words = ((ISolidColorBrush)real.Surface.Foreground!).Color, paper = Pane("PaneBrush");
+                        Assert.False(theme is Theme.Mourning or Theme.Decay && real.Surface.SolidSelection == null, theme + " has a solid selection");
+                        if (real.Surface.SolidSelection is var (band, ink))
+                        {
+                            Check("a note", ((ISolidColorBrush)ink).Color, paper, ((ISolidColorBrush)band).Color, 1, false);
+                            Assert.True(Application.Current!.FindResource("ReadingSelectionOverlay") is true);
+                            Check("the preview", Window("TextSelectionTextBrush"), Window("SidePaneBrush"), Window("TextSelectionBrush"), 1, false);
+                            continue;
+                        }
                         Check("a note on Linux", words, paper, ((ISolidColorBrush)real.Surface.Look.Selection).Color, 1, false);
                         Check("a note on Windows", words, paper, Pane("EditorSelectionBrush"), 0.35, true);
                         Check("an older version on Windows", words, paper, Pane("ReadingSelectionBrush"), 0.4, true);
@@ -120,6 +129,8 @@ namespace KillerNotes.Linux.Window.Tests
                             Color Under(Color c) => Color.FromRgb((byte)(fill.R * part + c.R * (1 - part)), (byte)(fill.G * part + c.G * (1 - part)), (byte)(fill.B * part + c.B * (1 - part)));
                             double contrast = Contrast(over ? Under(letter) : letter, Under(ground));
                             if (contrast < 4.5) wrong.Add(string.Create(CultureInfo.InvariantCulture, $"{theme} {accent}, {where}: {contrast:0.00} to 1 at {part:0.00}"));
+                            double apart = Apart(Under(ground), ground);
+                            if (apart < 14) wrong.Add(string.Create(CultureInfo.InvariantCulture, $"{theme} {accent}, {where}: the selection is {apart:0.0} from what it is on"));
                         }
                     }
             }
@@ -157,5 +168,22 @@ namespace KillerNotes.Linux.Window.Tests
         }
 
         private static double Contrast(Color one, Color other) => DatabaseRowPalette.Contrast(one, other);
+
+        /// <summary>How far apart two colors look (CIELAB, straight line).</summary>
+        private static double Apart(Color one, Color other)
+        {
+            var (l1, a1, b1) = Lab(one);
+            var (l2, a2, b2) = Lab(other);
+            return Math.Sqrt((l1 - l2) * (l1 - l2) + (a1 - a2) * (a1 - a2) + (b1 - b2) * (b1 - b2));
+
+            static (double, double, double) Lab(Color color)
+            {
+                double r = Linear(color.R), g = Linear(color.G), b = Linear(color.B);
+                double x = F((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047), y = F(0.2126 * r + 0.7152 * g + 0.0722 * b), z = F((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+                return (116 * y - 16, 500 * (x - y), 200 * (y - z));
+            }
+            static double F(double v) => v > 0.008856 ? Math.Pow(v, 1 / 3.0) : 7.787 * v + 16 / 116.0;
+            static double Linear(byte v) { double s = v / 255.0; return s <= 0.04045 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
+        }
     }
 }
