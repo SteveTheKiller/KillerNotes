@@ -13,17 +13,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 - A PC whose disk was copied no longer syncs twice as the same device, which could lose changes. Damaged data from one device no longer stops sync on the others.
 - On Linux, locking after idle time works on KDE and counts the time the computer was asleep. The sync keys stay protected when the key ring isn't available for a moment.
 - On Windows, KillerNotes opens without the graphics card when the graphics driver hangs at the start.
+- Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text. `<sub>` and `<sup>` show as lowered and raised text.
 - On Windows, `Ctrl+Z` in a note with syntax highlighting takes back what you typed, not its colors, and `Ctrl+Y` still works after a pause.
 - On Windows, text copied from a dark theme is black in other programs. Exports and copies keep tables, bullets, quote bars and picture sizes.
-- Converting a rich note that has Markdown typed in it keeps its bullets, numbers and bold text. `<sub>` and `<sup>` show as lowered and raised text.
 - In Arabic, Hebrew, Persian and Urdu, dates, punctuation and names with brackets are in the right order in the Sync window and on Android. On Linux and Android, a list's numbers no longer cover its text.
 - The command line and KillerMCP write a nested group as `Work / Home` and accept it that way. The command line's trash list has dates, and a refused conversion says what would be lost.
 - Buttons are no longer cut off in the Sync window, in the color picker and on narrow phones. On Windows and Linux, the theme and language menus scroll in a small window.
 - On Windows and Linux, the tabs use the whole free title bar and get a little narrower before one goes in the list. In a narrow window the search box stays clear of the notepad button.
 - On Linux, About says when KillerNotes was updated while its window was open. The packages recommend libXss, which the lock after idle time needs on some X11 desktops.
 - The Maximize button turns into Restore for screen readers and in its tooltip too.
-- On Windows, the footer's text has its normal size in languages with their own script. On Windows and Linux, the selected note's title is easy to read in Light.
 - A file name typed with a dot at its end is saved with one dot before its type.
+- On Windows, the footer's text has its normal size in languages with their own script. On Windows and Linux, the selected note's title is easy to read in Light.
 
 ### Changed
 
@@ -38,12 +38,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this
 ### Added
 
 - Voice recordings go along when you export or copy a note, as sound in a web page or as their transcription in any kind of file. On Windows and Linux, a Markdown file has them beside it.
+- On Windows and Linux, KillerNotes asks before it throws away a recording or its text that isn't in a note yet, or a cut you haven't saved.
 - Android shows HTML notes, and rich notes with Markdown or HTML in them, the way they look. On a phone held sideways or a tablet, the source is beside it.
 - Android converts a note to Markdown and back, and exports it as text, Rich Text, a web page or Markdown.
-- On Windows and Linux, KillerNotes asks before it throws away a recording or its text that isn't in a note yet, or a cut you haven't saved.
 - A long recording shows its words as they are recognized, with the percentage. Stop keeps the words so far, and closing the window or leaving the app keeps the recording in the note.
-- Exposure, a new theme that looks like a damaged strip of film, in eight colors.
 - Dutch and Thai, which makes 30 languages.
+- Exposure, a new theme that looks like a damaged strip of film, in eight colors.
 
 ## [2.0.2] - 2026-12-28
 
